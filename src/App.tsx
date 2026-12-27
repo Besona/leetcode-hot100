@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { EyeOff, List, Moon, Sun } from 'lucide-react';
 import { ORDERED_READY_IDS, PROBLEM_ENTRY_MAP, TOPIC_MAP } from './data/catalog';
-import { CROSS_TOPIC_GUIDE } from './data/crossTopicGuide';
-import { JAVA_HANDBOOK } from './data/javaHandbook';
+import { DS_GUIDE_MAP } from './data/ds';
+import { GLOBAL_GUIDE_MAP } from './data/guides';
 import { getProblemById } from './data/problems';
 import { TOPIC_GUIDE_MAP } from './data/topics';
 import { GuideDocument } from './components/GuideDocument';
 import { PROBLEM_OUTLINE, ProblemDocument } from './components/ProblemDocument';
 import { CatalogViewMode, DrawerTab, StudyDrawer } from './components/StudyDrawer';
-import { OutlineItem, RouteTarget } from './types';
+import { DsGuideId, GlobalGuideId, OutlineItem, RouteTarget } from './types';
 
 const PREFS_KEY = 'hot100_review_prefs_v1';
 
@@ -43,8 +43,15 @@ function parseHash(): RouteTarget {
     if (TOPIC_GUIDE_MAP[id]) return { kind: 'topic', id };
   }
 
-  if (hash === 'guide/cross-topic') return { kind: 'guide', id: 'cross-topic' };
-  if (hash === 'guide/java-handbook') return { kind: 'guide', id: 'java-handbook' };
+  const gMatch = hash.match(/^guide\/([a-z-]+)$/i);
+  if (gMatch && gMatch[1] in GLOBAL_GUIDE_MAP) {
+    return { kind: 'guide', id: gMatch[1] as GlobalGuideId };
+  }
+
+  const dMatch = hash.match(/^ds\/([a-z-]+)$/i);
+  if (dMatch && dMatch[1] in DS_GUIDE_MAP) {
+    return { kind: 'ds', id: dMatch[1] as DsGuideId };
+  }
 
   return { kind: 'problem', id: 49 };
 }
@@ -52,6 +59,7 @@ function parseHash(): RouteTarget {
 function toHash(route: RouteTarget): string {
   if (route.kind === 'problem') return `#p/${route.id}`;
   if (route.kind === 'topic') return `#topic/${route.id}`;
+  if (route.kind === 'ds') return `#ds/${route.id}`;
   return `#guide/${route.id}`;
 }
 
@@ -86,9 +94,8 @@ export function App() {
   const currentProblem = route.kind === 'problem' ? getProblemById(route.id) : undefined;
   const currentGuide = useMemo(() => {
     if (route.kind === 'topic') return TOPIC_GUIDE_MAP[route.id];
-    if (route.kind === 'guide') {
-      return route.id === 'cross-topic' ? CROSS_TOPIC_GUIDE : JAVA_HANDBOOK;
-    }
+    if (route.kind === 'guide') return GLOBAL_GUIDE_MAP[route.id];
+    if (route.kind === 'ds') return DS_GUIDE_MAP[route.id];
     return undefined;
   }, [route]);
 
@@ -98,11 +105,9 @@ export function App() {
       const t = TOPIC_MAP[route.id];
       return t ? `专题 ${t.num} · ${t.name}通用思维` : '专题通用思维';
     }
-    if (route.kind === 'guide') {
-      return route.id === 'cross-topic' ? '跨专题通用思维总纲' : 'Java 数据结构与避坑手册';
-    }
+    if (currentGuide) return currentGuide.title;
     return 'LeetCode Hot 100';
-  }, [currentProblem, route]);
+  }, [currentProblem, currentGuide, route]);
 
   const outline: OutlineItem[] = useMemo(() => {
     if (currentProblem) return PROBLEM_OUTLINE;
@@ -125,7 +130,6 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // Prev / Next across the 17 ordered representative problems
   const { prevProblem, nextProblem } = useMemo(() => {
     if (route.kind !== 'problem') return {};
     const idx = ORDERED_READY_IDS.indexOf(route.id);
@@ -140,7 +144,7 @@ export function App() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      {/* Ultra-minimal Header mirroring nihongo-grammar: 目录 + 标题 | 自测 + 暗黑 */}
+      {/* Minimal Header: 目录 + 标题 | 自测 + 暗黑 */}
       <header className="no-print sticky top-0 z-30 bg-[var(--desk-bg)]/90 backdrop-blur-md border-b border-[var(--border-color)]">
         <div className="max-w-[780px] mx-auto px-5 sm:px-8 h-13 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
@@ -161,7 +165,7 @@ export function App() {
             <button
               type="button"
               onClick={() => setPrefs((p) => ({ ...p, selfTestMode: !p.selfTestMode }))}
-              title="开启后单题页自动遮挡推导、避坑与代码，先回忆再核对"
+              title="开启后单题页自动遮挡思路推导与 Java 代码，保留题面与 API 速查"
               className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${
                 prefs.selfTestMode
                   ? 'bg-[var(--accent-blue-soft)] border-[var(--accent-blue-border)] text-[var(--accent-blue)]'
@@ -185,7 +189,7 @@ export function App() {
         </div>
       </header>
 
-      {/* Main Single-Column Notion / Typora Document Flow */}
+      {/* Main Single-Column Document Flow */}
       <main className="flex-1">
         {currentProblem ? (
           <ProblemDocument

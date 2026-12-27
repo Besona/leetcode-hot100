@@ -1,25 +1,23 @@
 import React from 'react';
 import {
-  AlertCircle,
   ArrowRight,
   BookOpen,
   ChevronLeft,
   ChevronRight,
   ExternalLink,
-  Sparkles,
 } from 'lucide-react';
 import { getLeetCodeUrl, PROBLEM_ENTRY_MAP, TOPIC_MAP } from '../data/catalog';
+import { DS_GUIDE_MAP } from '../data/ds';
 import { Difficulty, OutlineItem, ProblemHandout, RouteTarget } from '../types';
 import { JavaCodeBlock } from './JavaCodeBlock';
 import { RichText } from './RichText';
 import { SelfTestCurtain } from './SelfTestCurtain';
 
 export const PROBLEM_OUTLINE: OutlineItem[] = [
-  { id: 'sec-brief', num: '01', title: '极简题面与核心样例' },
-  { id: 'sec-derivation', num: '02', title: '思维推导骨架' },
-  { id: 'sec-pitfalls', num: '03', title: '关键决策与避坑' },
-  { id: 'sec-ds', num: '04', title: '本题特有数据结构 & API 速查' },
-  { id: 'sec-code', num: '05', title: '完整 Java 代码' },
+  { id: 'sec-brief', num: '01', title: '极简题面' },
+  { id: 'sec-derivation', num: '02', title: '思维推导与易错点' },
+  { id: 'sec-code', num: '03', title: '完整 Java 代码' },
+  { id: 'sec-ds', num: '04', title: '本题数据结构 & Java API 速查' },
 ];
 
 const DIFF_STYLE: Record<Difficulty, string> = {
@@ -45,16 +43,19 @@ export const ProblemDocument: React.FC<ProblemDocumentProps> = ({
 }) => {
   const topic = TOPIC_MAP[problem.topicId];
   const entry = PROBLEM_ENTRY_MAP[problem.id];
+  const relatedDsDoc = problem.dataStructures.relatedDs
+    ? DS_GUIDE_MAP[problem.dataStructures.relatedDs]
+    : undefined;
 
   return (
     <article className="max-w-[780px] mx-auto px-5 sm:px-8 py-8 sm:py-11 space-y-10">
-      {/* Problem Header */}
+      {/* Clean Problem Header (no mantra bar) */}
       <header className="space-y-4 pb-6 border-b border-[var(--border-color)]">
         {topic && (
           <button
             type="button"
             onClick={() => onNavigate({ kind: 'topic', id: topic.id })}
-            title="点击查看本专题通用思维"
+            title="查看本专题通用思维"
             className="inline-flex items-center gap-1.5 text-xs text-[var(--text-muted)] hover:text-[var(--accent-blue)] transition-colors cursor-pointer"
           >
             <span>
@@ -75,7 +76,6 @@ export const ProblemDocument: React.FC<ProblemDocumentProps> = ({
           <span className="text-xs sm:text-sm text-[var(--text-muted)]">{problem.enTitle}</span>
         </div>
 
-        {/* Compact Meta Badges */}
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <span className={`px-2 py-0.5 rounded-md border font-semibold ${DIFF_STYLE[problem.difficulty]}`}>
             {problem.difficulty}
@@ -95,15 +95,6 @@ export const ProblemDocument: React.FC<ProblemDocumentProps> = ({
             </span>
           ))}
         </div>
-
-        {/* One-Line Mantra */}
-        <div className="rounded-xl bg-[var(--slide-subtle)] border border-[var(--border-color)] px-4 py-3 flex items-start gap-2.5">
-          <Sparkles className="w-4 h-4 text-[var(--accent-blue)] shrink-0 mt-0.5" />
-          <div className="text-xs sm:text-sm leading-relaxed">
-            <span className="font-bold text-[var(--text-muted)] mr-1.5">一秒口诀</span>
-            <span className="font-semibold text-[var(--text-primary)]">{problem.mantra}</span>
-          </div>
-        </div>
       </header>
 
       {/* 01. 极简题面 */}
@@ -113,7 +104,7 @@ export const ProblemDocument: React.FC<ProblemDocumentProps> = ({
           <span>极简题面</span>
         </h2>
 
-        <p className="text-sm sm:text-[15px] text-[var(--text-primary)] leading-relaxed">
+        <p className="text-sm sm:text-[15px] text-[var(--text-primary)] leading-relaxed m-0">
           <RichText parts={problem.brief.summary} onNavigate={onNavigate} />
         </p>
 
@@ -143,26 +134,26 @@ export const ProblemDocument: React.FC<ProblemDocumentProps> = ({
               key={idx}
               className="text-[11px] px-2.5 py-1 rounded-lg bg-[var(--slide-subtle)] border border-[var(--border-color)] text-[var(--text-secondary)]"
             >
-              约束：{c}
+              {c}
             </span>
           ))}
         </div>
       </section>
 
-      {/* 02. 思维推导骨架 */}
+      {/* 02. 思维推导与易错点（避坑直接融入） */}
       <section id="sec-derivation" className="scroll-mt-20 space-y-4">
         <h2 className="flex items-baseline gap-2.5 text-lg sm:text-xl font-bold text-[var(--text-primary)]">
           <span className="font-mono-code text-xs font-bold text-[var(--accent-blue)]">02</span>
-          <span>思维推导骨架</span>
+          <span>思维推导与易错点</span>
         </h2>
 
         <SelfTestCurtain
           active={selfTestMode}
           resetKey={problem.id}
-          prompt="先在脑中默念推导链（痛点 → 破局 → 结构），点击核对思维骨架"
+          prompt="先在脑中回想推导步骤和容易写错的边界，点击核对"
         >
           <div className="space-y-4">
-            {/* Formula-style step chain */}
+            {/* Step chain */}
             <div className="rounded-xl bg-[var(--slide-subtle)] border border-[var(--border-color)] p-3.5 sm:p-4 flex flex-wrap items-center justify-center gap-2">
               {problem.derivation.steps.map((step, idx) => (
                 <React.Fragment key={idx}>
@@ -188,66 +179,41 @@ export const ProblemDocument: React.FC<ProblemDocumentProps> = ({
               ))}
             </div>
 
-            <ul className="space-y-2 text-sm text-[var(--text-secondary)] leading-relaxed pl-1">
-              {problem.derivation.bullets.map((b, i) => (
-                <li key={i} className="flex items-start gap-2.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-blue)] mt-2 shrink-0" />
-                  <span>
-                    <RichText parts={b} onNavigate={onNavigate} />
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </SelfTestCurtain>
-      </section>
-
-      {/* 03. 关键决策与避坑 */}
-      <section id="sec-pitfalls" className="scroll-mt-20 space-y-4">
-        <h2 className="flex items-baseline gap-2.5 text-lg sm:text-xl font-bold text-[var(--text-primary)]">
-          <span className="font-mono-code text-xs font-bold text-[var(--accent-blue)]">03</span>
-          <span>关键决策与避坑</span>
-        </h2>
-
-        <SelfTestCurtain
-          active={selfTestMode}
-          resetKey={problem.id}
-          prompt="想一想本题最容易写错的 1–2 个边界细节，点击展开避坑要点"
-        >
-          <div className="space-y-3.5">
-            <div className="divide-y divide-[var(--border-color)] rounded-xl border border-[var(--border-color)] bg-[var(--slide-bg)]">
-              {problem.pitfalls.items.map((item, idx) => (
-                <div key={idx} className="p-4 space-y-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-[var(--slide-subtle)] text-[var(--text-secondary)]">
-                      {item.label}
-                    </span>
-                    <span className="text-sm sm:text-[15px] font-bold text-[var(--text-primary)]">
-                      {item.title}
-                    </span>
-                  </div>
-                  <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed m-0">
-                    <RichText parts={item.body} onNavigate={onNavigate} />
-                  </p>
-                  {item.warning && (
-                    <div className="flex items-start gap-2 text-xs sm:text-sm text-[var(--accent-red)] bg-[var(--accent-red-soft)] border border-[var(--accent-red-border)] rounded-lg px-3 py-2">
-                      <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                      <span>
-                        <RichText parts={item.warning} onNavigate={onNavigate} />
+            {/* Integrated Derivation & Pitfall Notes */}
+            <ul className="space-y-2.5 text-sm text-[var(--text-secondary)] leading-relaxed m-0 pl-0 list-none">
+              {problem.derivation.notes.map((note, idx) => {
+                const isPitfall = note.kind === 'pitfall';
+                return (
+                  <li key={idx} className="flex items-start gap-2.5">
+                    {note.label ? (
+                      <span
+                        className={`text-[11px] font-semibold px-1.5 py-0.5 rounded mt-0.5 shrink-0 border ${
+                          isPitfall
+                            ? 'bg-[var(--accent-red-soft)] border-[var(--accent-red-border)] text-[var(--accent-red)]'
+                            : 'bg-[var(--slide-subtle)] border-[var(--border-color)] text-[var(--text-secondary)]'
+                        }`}
+                      >
+                        {note.label}
                       </span>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
+                    ) : (
+                      <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-blue)] mt-2 shrink-0" />
+                    )}
+                    <span>
+                      <RichText parts={note.body} onNavigate={onNavigate} />
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
 
-            {problem.pitfalls.contrast && (
+            {/* Optional inline contrast inside derivation */}
+            {problem.derivation.contrast && (
               <div className="space-y-3 pt-1">
                 <p className="text-xs sm:text-sm text-[var(--text-secondary)] m-0">
-                  <RichText parts={problem.pitfalls.contrast.lead} onNavigate={onNavigate} />
+                  <RichText parts={problem.derivation.contrast.lead} onNavigate={onNavigate} />
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {problem.pitfalls.contrast.columns.map((col, idx) => {
+                  {problem.derivation.contrast.columns.map((col, idx) => {
                     const isBlue = col.accent === 'blue';
                     return (
                       <div
@@ -280,7 +246,7 @@ export const ProblemDocument: React.FC<ProblemDocumentProps> = ({
                   })}
                 </div>
                 <div className="text-xs sm:text-sm font-medium text-[var(--text-primary)] bg-[var(--slide-subtle)] border border-[var(--border-color)] rounded-lg px-3.5 py-2.5">
-                  <RichText parts={problem.pitfalls.contrast.rule} onNavigate={onNavigate} />
+                  <RichText parts={problem.derivation.contrast.rule} onNavigate={onNavigate} />
                 </div>
               </div>
             )}
@@ -288,21 +254,54 @@ export const ProblemDocument: React.FC<ProblemDocumentProps> = ({
         </SelfTestCurtain>
       </section>
 
-      {/* 04. 本题特有数据结构 & API 速查 */}
+      {/* 03. 完整 Java 代码（紧接思维推导后展示） */}
+      <section id="sec-code" className="scroll-mt-20 space-y-3.5">
+        <h2 className="flex items-baseline gap-2.5 text-lg sm:text-xl font-bold text-[var(--text-primary)]">
+          <span className="font-mono-code text-xs font-bold text-[var(--accent-blue)]">03</span>
+          <span>完整 Java 代码</span>
+        </h2>
+
+        <SelfTestCurtain
+          active={selfTestMode}
+          resetKey={problem.id}
+          prompt="先试着默写核心循环与边界条件，点击展开 Java 代码核对"
+        >
+          <div className="space-y-3">
+            <JavaCodeBlock title={problem.code.approach} code={problem.code.java} />
+            <div className="rounded-lg bg-[var(--slide-subtle)] border border-[var(--border-color)] px-3.5 py-2.5 text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
+              <span className="font-bold text-[var(--text-primary)] mr-1.5">复杂度：</span>
+              <RichText parts={problem.code.complexityNote} onNavigate={onNavigate} />
+            </div>
+          </div>
+        </SelfTestCurtain>
+      </section>
+
+      {/* 04. 本题数据结构 & Java API 速查（代码后附录，自测时保持可见） */}
       <section id="sec-ds" className="scroll-mt-20 space-y-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="flex items-baseline gap-2.5 text-lg sm:text-xl font-bold text-[var(--text-primary)]">
             <span className="font-mono-code text-xs font-bold text-[var(--accent-blue)]">04</span>
-            <span>本题特有数据结构 & Java API 速查</span>
+            <span>本题数据结构 & Java API 速查</span>
           </h2>
-          <button
-            type="button"
-            onClick={() => onNavigate({ kind: 'guide', id: 'java-handbook' })}
-            className="no-print inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-blue)] hover:underline cursor-pointer"
-          >
-            <BookOpen className="w-3.5 h-3.5" />
-            <span>全局 Java 避坑手册</span>
-          </button>
+          {relatedDsDoc ? (
+            <button
+              type="button"
+              onClick={() => onNavigate({ kind: 'ds', id: relatedDsDoc.dsId! })}
+              className="no-print inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-blue)] hover:underline cursor-pointer"
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              <span>完整速查：{relatedDsDoc.title.split('（')[0]}</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => onNavigate({ kind: 'guide', id: 'boundary-rules' })}
+              className="no-print inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-blue)] hover:underline cursor-pointer"
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              <span>边界条件与 &lt;= 专项</span>
+            </button>
+          )}
         </div>
 
         {problem.dataStructures.lead && (
@@ -336,28 +335,6 @@ export const ProblemDocument: React.FC<ProblemDocumentProps> = ({
             </div>
           ))}
         </div>
-      </section>
-
-      {/* 05. 完整 Java 代码 */}
-      <section id="sec-code" className="scroll-mt-20 space-y-3.5">
-        <h2 className="flex items-baseline gap-2.5 text-lg sm:text-xl font-bold text-[var(--text-primary)]">
-          <span className="font-mono-code text-xs font-bold text-[var(--accent-blue)]">05</span>
-          <span>完整 Java 代码</span>
-        </h2>
-
-        <SelfTestCurtain
-          active={selfTestMode}
-          resetKey={problem.id}
-          prompt="先尝试口述或手写核心循环与边界条件，点击展开完整 Java 代码核对"
-        >
-          <div className="space-y-3">
-            <JavaCodeBlock title={problem.code.approach} code={problem.code.java} />
-            <div className="rounded-lg bg-[var(--slide-subtle)] border border-[var(--border-color)] px-3.5 py-2.5 text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
-              <span className="font-bold text-[var(--text-primary)] mr-1.5">复杂度：</span>
-              <RichText parts={problem.code.complexityNote} onNavigate={onNavigate} />
-            </div>
-          </div>
-        </SelfTestCurtain>
       </section>
 
       {/* Footer Navigation */}
@@ -395,14 +372,14 @@ export const ProblemDocument: React.FC<ProblemDocumentProps> = ({
               onClick={() => onNavigate({ kind: 'guide', id: 'cross-topic' })}
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[var(--accent-blue-border)] bg-[var(--accent-blue-soft)] text-xs sm:text-sm font-semibold text-[var(--accent-blue)] cursor-pointer"
             >
-              <span>去读跨专题通用思维总纲</span>
+              <span>跨专题通用思维</span>
               <ChevronRight className="w-4 h-4" />
             </button>
           )}
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
-          <span>LeetCode Hot 100 · 快速复习讲义（17 专题代表题首发）</span>
+          <span>LeetCode Hot 100 · 快速复习笔记</span>
           {entry && (
             <a
               href={getLeetCodeUrl(entry.slug)}

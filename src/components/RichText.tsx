@@ -195,7 +195,8 @@ const TermChip: React.FC<{ termKey: string }> = ({ termKey }) => {
                 <InlineBacktickText text={def.oneLiner} />
               </div>
               <div className="text-[var(--text-secondary)] bg-[var(--slide-subtle)] rounded-lg px-2.5 py-2">
-                💡 <InlineBacktickText text={def.metaphor} />
+                <span className="font-semibold text-[var(--text-primary)] mr-1">注意：</span>
+                <InlineBacktickText text={def.tip} />
               </div>
               <div className="flex flex-wrap gap-1.5 pt-0.5">
                 {def.examples.map((ex, idx) => (
@@ -300,6 +301,21 @@ export const RichText: React.FC<RichTextProps> = ({ parts, onNavigate }) => (
               key={i}
               type="button"
               onClick={() => onNavigate({ kind: 'guide', id: part.guide })}
+              className="inline-flex items-center font-semibold text-[var(--accent-blue)] hover:underline cursor-pointer mx-0.5"
+            >
+              {part.label}
+            </button>
+          );
+        }
+        return <span key={i}>{part.label}</span>;
+      }
+      if ('ds' in part) {
+        if (onNavigate) {
+          return (
+            <button
+              key={i}
+              type="button"
+              onClick={() => onNavigate({ kind: 'ds', id: part.ds })}
               className="inline-flex items-center font-semibold text-[var(--accent-blue)] hover:underline cursor-pointer mx-0.5"
             >
               {part.label}

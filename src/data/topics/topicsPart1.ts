@@ -8,52 +8,50 @@ export const TOPICS_PART_1: GuideDocumentData[] = [
     repProblemId: 49,
     badge: '专题 01 · 哈希表',
     title: '哈希表通用思维',
-    subtitle: '空间换时间 · Key 设计 · 边查边存 · 起点剪枝',
+    subtitle: '空间换时间 · 设计唯一 Key · 边查边存 · 起点剪枝',
     intro: [
-      '哈希表是所有专题里最常用的“降维加速件”：只要暴力解法的瓶颈是',
-      { strong: '反复查找“某值是否存在 / 在哪 / 归哪一组”' },
-      '，就用 ',
-      { code: 'HashMap / HashSet' },
-      ' 把 O(n) 扫描压成 O(1)。',
+      '当暴力解法的瓶颈是反复查询“某个值是否存在、在什么位置、属于哪一组”时，用 ',
+      { ds: 'map-set', label: 'HashMap / HashSet' },
+      ' 把 O(n) 查找降到 O(1)。',
     ],
     agenda: [
-      '何时用 HashMap vs HashSet vs int[26]',
-      '三大核心手法：边查边存、设计规范 Key、O(n) 起点剪枝',
-      '专题 01 全题型对照（3 题）与避坑',
+      'HashMap 和 HashSet 的选型区分',
+      '本专题 3 道题对应的三种用法（边查边存 / 分组 Key / 起点剪枝）',
+      '写代码时容易踩的 3 个坑',
     ],
     sections: [
       {
         id: 't1-signal',
         num: '01',
-        title: '题眼信号与选型逻辑',
+        title: '什么时候用、怎么选容器',
         block: {
           type: 'formula',
           parts: [
-            { text: 'O(n) 查找痛点', sub: '双重循环卡查询' },
-            { text: '选容器', sub: '仅判存在用 Set / 带信息用 Map', accent: 'blue' },
-            { text: '设计 Key', sub: '值 / 补数 / 排序规范串', accent: 'red' },
-            { text: 'O(1) 命中', sub: '整体降至线性' },
+            { text: 'O(n) 查找慢', sub: '双重循环卡在查值' },
+            { text: '选容器', sub: '只判存在用 Set，带值用 Map', accent: 'blue' },
+            { text: '定 Key', sub: '原值 / 补数 / 排序规范串', accent: 'red' },
+            { text: 'O(1) 查询', sub: '整体降至线性' },
           ],
           bullets: [
-            ['只问“在不在 / 去重” → ', { term: 'HashSet' }, '；既要查存在又要记下标、频次或分组列表 → ', { code: 'HashMap' }, '。'],
-            ['分组类问题的灵魂不是哈希本身，而是', { strong: '把等价对象归一成同一个唯一 Key' }, '（如异位词按字符排序当 Key）。'],
+            ['只查“在不在”或去重，用 ', { term: 'HashSet' }, '；需要同时保存下标、频次或分组列表，用 ', { code: 'HashMap' }, '。'],
+            ['分组题的关键在于给等价元素构造同一个 Key，例如字母异位词按字符排序后结果相同（', { problem: 49 }, '）。'],
           ],
         },
       },
       {
         id: 't1-patterns',
         num: '02',
-        title: 'Hot 100 本专题题型归类（3 题）',
+        title: 'Hot 100 题型对照（3 题）',
         block: {
           type: 'table',
           table: {
-            headers: ['题目', '核心容器', '破局关键手法'],
+            headers: ['题目', '容器', '做法要点'],
             rows: [
               {
                 cells: [
                   { text: '#1 两数之和', bold: true },
                   { text: 'HashMap<值, 下标>', code: true },
-                  { rich: [{ term: '先查后存' }, '：边查 ', { code: 'target - nums[i]' }, ' 边存当前下标，一次遍历过。'] },
+                  { rich: [{ term: '先查后存' }, '：先查 ', { code: 'target - nums[i]' }, '，再存入当前值和下标，一次遍历完成。'] },
                 ],
               },
               {
@@ -61,14 +59,14 @@ export const TOPICS_PART_1: GuideDocumentData[] = [
                 cells: [
                   { rich: [{ problem: 49 }], bold: true },
                   { text: 'HashMap<排序串, List>', code: true },
-                  { rich: ['排序消除顺序当统一 Key，', { term: 'computeIfAbsent' }, ' 一行建组追加。'] },
+                  { rich: ['排序消除字符顺序作 Key，用 ', { term: 'computeIfAbsent' }, ' 追加到对应列表。'] },
                 ],
               },
               {
                 cells: [
                   { text: '#128 最长连续序列', bold: true },
                   { text: 'HashSet<Integer>', code: true },
-                  { rich: ['要求 O(n) 禁排序；只从 ', { code: '!set.contains(x - 1)' }, ' 的起点向上数，每个数最多访问两次。'] },
+                  { rich: ['要求 O(n) 不能排序；只从 ', { code: '!set.contains(x - 1)' }, ' 的起点向上数，每个数最多访问两次。'] },
                 ],
               },
             ],
@@ -78,13 +76,13 @@ export const TOPICS_PART_1: GuideDocumentData[] = [
       {
         id: 't1-pitfalls',
         num: '03',
-        title: '高频避坑与口诀',
+        title: '写代码注意',
         block: {
           type: 'checklist',
           rules: [
-            [{ strong: '先查后存防自匹配：' }, '像 #1 这类配对题，务必先查补数再 put 当前元素，防止同一个元素被用两次。'],
-            [{ strong: '返回 List 别直接 return map.values()：' }, { code: 'map.values()' }, ' 返回的是 Collection，必须包一层 ', { code: 'new ArrayList<>(map.values())' }, '。'],
-            [{ strong: '起点去重遍历 Set 而非原数组：' }, '#128 遍历 ', { code: 'for (int x : set)' }, ' 而不是原数组 ', { code: 'nums' }, '，否则大量重复起点会导致退化超时！'],
+            [{ strong: '配对题先查后存：' }, '#1 先查补数再 put 当前元素，防止同一个下标被用两次。'],
+            [{ strong: 'map.values() 需要包装成 ArrayList：' }, '它返回的是 Collection，不能直接作为 List 返回。'],
+            [{ strong: '#128 遍历去重后的 Set：' }, '写成 ', { code: 'for (int x : set)' }, ' 而不是遍历原数组 ', { code: 'nums' }, '，否则大量重复起点会导致超时。'],
           ],
         },
       },
@@ -98,67 +96,67 @@ export const TOPICS_PART_1: GuideDocumentData[] = [
     repProblemId: 15,
     badge: '专题 02 · 双指针',
     title: '双指针通用思维',
-    subtitle: '同向快慢 vs 相向对撞 · 单调性剪枝 · 排序去重组合拳',
+    subtitle: '同向快慢 vs 相向对撞 · 依据单调性或短板移动 · 排序去重',
     intro: [
-      '双指针的核心不是背“两个变量怎么移”，而是想清',
-      { strong: '“哪一侧的信息已经足够确定，可以安全移动而不漏最优解”' },
-      '。想通边界确定性，移动规则自己就能推出来。',
+      '写双指针时，关键是想清楚',
+      { strong: '“移动哪一侧不会漏掉更优答案”' },
+      '。只要能说明某侧的信息已经确定、继续留着它不可能变好，移动方向就能自己推出来。',
     ],
     agenda: [
-      '两大流派对比：同向快慢指针（原地整理） vs 相向对撞指针（两头夹逼）',
-      '「排序 + 双指针」组合拳如何同时解锁单调性与去重',
-      '专题 02 全题型对照（4 题）与避坑',
+      '同向快慢指针与相向对撞指针的分工',
+      '本专题 4 道题的移动依据对比',
+      '去重时机与循环条件（< 还是 <=）',
     ],
     sections: [
       {
         id: 't2-contrast',
         num: '01',
-        title: '两大流派一眼分清',
+        title: '两类双指针骨架',
         block: {
           type: 'contrast',
-          lead: ['数组双指针只有两种骨架，先看题干要“原地整理”还是“两头配对/求最值”：'],
+          lead: ['数组双指针常见就两种结构，按题目要“原地整理”还是“两头配对/求最值”区分：'],
           columns: [
             {
               tag: '同向快慢指针',
-              title: '原地筛选与重排',
+              title: '原地筛选与覆盖',
               accent: 'blue',
-              highlight: 'fast 探路 · slow 划界',
-              sub: '空间 O(1) · 保持相对顺序',
-              note: ['fast 扫全数组找“合格元素”，slow 指向下一个写入坑位；如 #283 移动零。'],
+              highlight: 'fast 扫描 · slow 记写入位置',
+              sub: 'O(1) 空间 · 保留原顺序',
+              note: ['fast 找符合条件的元素，slow 指向下一个写入位置，如 #283 移动零。'],
             },
             {
               tag: '相向对撞指针',
-              title: '两头夹逼整批排除',
+              title: '两端向中间收拢',
               accent: 'red',
               highlight: 'left = 0 · right = n - 1',
-              sub: '依赖有序性或短板边界确定性',
-              note: ['每次只挪确定不再更优的那一侧（和偏小移左、谁矮移谁），把 O(n²) 降成 O(n)。'],
+              sub: '依赖有序性或短板边界',
+              note: ['每次只动注定不能更优的那一侧（和偏小移左、较矮侧移向内），把 O(n²) 降到 O(n)。'],
             },
           ],
-          rule: ['核心追问：', { strong: '“如果我移动这一侧，会不会漏掉更优答案？”' }, ' 答案是“绝不会”时，移动规则就成立。'],
+          rule: ['动指针前先确认：', { strong: '“把当前指针往里移一步，会不会错过合法或更优解？”' }],
         },
       },
       {
         id: 't2-table',
         num: '02',
-        title: 'Hot 100 本专题题型归类（4 题）',
+        title: 'Hot 100 题型对照（4 题）',
         block: {
           type: 'table',
           table: {
-            headers: ['题目', '流派', '移动决策依据'],
+            headers: ['题目', '类型', '指针怎么移'],
             rows: [
               {
                 cells: [
                   { text: '#283 移动零', bold: true },
                   { text: '快慢指针' },
-                  { text: 'fast 遇到非零就与 slow 交换，slow 前移一格。' },
+                  { text: 'fast 遇到非零就和 slow 交换，slow 右移。' },
                 ],
               },
               {
                 cells: [
                   { text: '#11 盛水最多的容器', bold: true },
                   { text: '对撞指针' },
-                  { text: '宽度在缩小，移动较高一侧面积必不增 → 每次只移动较矮一侧。' },
+                  { text: '宽度只会变小，移动高的一侧面积一定不增，所以每次移动较矮的一侧。' },
                 ],
               },
               {
@@ -166,14 +164,14 @@ export const TOPICS_PART_1: GuideDocumentData[] = [
                 cells: [
                   { rich: [{ problem: 15 }], bold: true },
                   { text: '排序 + 对撞指针' },
-                  { rich: ['固定 ', { code: 'nums[i]' }, ' 降维成两数之和；和 < 0 移左、> 0 移右，配 ', { term: '三处去重' }, '。'] },
+                  { rich: ['先排序再固定 ', { code: 'nums[i]' }, '；和偏小移 left，偏大移 right，命中后再做 ', { term: '三处去重' }, '。'] },
                 ],
               },
               {
                 cells: [
                   { text: '#42 接雨水', bold: true },
                   { text: '对撞指针' },
-                  { text: '动态维护 leftMax/rightMax，矮侧水位已被对侧封顶确定 → 谁矮结算谁。' },
+                  { text: '动态维护 leftMax 和 rightMax；较矮侧的积水上限已由本侧决定，直接结算并移动较矮侧。' },
                 ],
               },
             ],
@@ -183,13 +181,13 @@ export const TOPICS_PART_1: GuideDocumentData[] = [
       {
         id: 't2-pitfalls',
         num: '03',
-        title: '高频避坑与口诀',
+        title: '写代码注意',
         block: {
           type: 'checklist',
           rules: [
-            [{ strong: '去重绝不写进未命中分支：' }, '三数之和里仅在固定数 i 和命中 sum==0 后去重，避免跳过 ', { code: '[0,0,0]' }, '。'],
-            [{ strong: '接雨水不要误以为看全局最大：' }, '只要 ', { code: 'leftMax < rightMax' }, '，左侧瓶颈就必是 ', { code: 'leftMax' }, '（右侧再高也不影响 min）。'],
-            [{ strong: '组合+去重先想排序：' }, '看到“找配对/组合且结果不重复”，第一反应先 ', { code: 'Arrays.sort' }, '。'],
+            [{ strong: '配对题循环用 left < right：' }, '要求两个不同下标时不能加等号（详见 ', { guide: 'boundary-rules', label: '边界条件与 <= 专项' }, '）。'],
+            [{ strong: '未命中答案的分支不要去重：' }, '三数之和里只在固定数 i 和命中 ', { code: 'sum == 0' }, ' 后跳过重复值，避免误删 ', { code: '[0, 0, 0]' }, '。'],
+            [{ strong: '接雨水看的是当前较矮侧的局部最高：' }, '只要 ', { code: 'leftMax < rightMax' }, '，左侧水位瓶颈就是 ', { code: 'leftMax' }, '，右侧还有没有更高的柱子不影响结果。'],
           ],
         },
       },
@@ -203,66 +201,66 @@ export const TOPICS_PART_1: GuideDocumentData[] = [
     repProblemId: 3,
     badge: '专题 03 · 滑动窗口',
     title: '滑动窗口通用思维',
-    subtitle: '连续区间右扩左缩 · 变长求最值 vs 定长比频次',
+    subtitle: '连续区间右扩左缩 · 变长求最长/最短 · 定长比频次',
     intro: [
-      '滑动窗口本质是',
-      { strong: '维护一段满足条件的连续区间 [left, right]' },
-      '。因为右指针只进不退、左指针单调不回退，每个元素最多进窗一次、出窗一次，硬把 O(n²) 压成 O(n)。',
+      '滑动窗口维护一段连续区间 ',
+      { code: '[left, right]' },
+      '。右指针负责向右扩张，条件不满足（或已满足且求最短）时左指针单调右移，两根指针各最多走 n 步，总时间 O(n)。',
     ],
     agenda: [
-      '识别信号：连续子串/子数组 + 单调可扩展条件',
-      '变长窗口（求最长/最短） vs 定长窗口（长度固定 k）',
-      '专题 03 全题型对照（2 题）与避坑',
+      '四步固定流程（入窗 → 更新状态 → while 缩窗 → 更新答案）',
+      '变长窗口与定长窗口的差异',
+      '什么时候滑动窗口会失效',
     ],
     sections: [
       {
         id: 't3-formula',
         num: '01',
-        title: '万能四步骨架',
+        title: '四步通用流程',
         block: {
           type: 'formula',
           parts: [
-            { text: 'right++', sub: '新元素入窗', accent: 'blue' },
-            { text: '更新状态', sub: 'Set / int[26] 增量改' },
-            { text: 'while 缩窗', sub: '不合法/达标时移 left', accent: 'red' },
-            { text: '更新答案', sub: '合法窗口记录最优' },
+            { text: 'right++', sub: '新元素进窗口', accent: 'blue' },
+            { text: '更新计数', sub: 'Set 或 int[26]' },
+            { text: 'while 缩窗', sub: '不合法或达标时移 left', accent: 'red' },
+            { text: '更新答案', sub: '记长度 right - left + 1' },
           ],
           bullets: [
-            [{ strong: '求最长' }, '（如 ', { problem: 3 }, '）：窗口', { red: '不合法' }, '时 ', { code: 'while' }, ' 缩左，缩完立刻更新最大长度。'],
-            [{ strong: '求最短' }, '（如 #76 最小覆盖子串）：窗口', { blue: '已达标' }, '时 ', { code: 'while' }, ' 缩左，边缩边更新最小长度。'],
-            [{ strong: '定长窗' }, '（如 #438 字母异位词）：长度超过 k 就出掉 ', { code: 's[right - k]' }, '，达标即比对 ', { code: 'int[26]' }, '。'],
+            [{ strong: '求最长' }, '（', { problem: 3 }, '）：窗口', { red: '非法' }, '时循环缩左，退出 while 后更新最大长度。'],
+            [{ strong: '求最短' }, '（#76 最小覆盖子串）：窗口', { blue: '合法' }, '时循环缩左，边缩边更新最小长度。'],
+            [{ strong: '定长窗口' }, '（#438 字母异位词）：长度超过 k 就踢出 ', { code: 's[right - k]' }, '，达标后比较频次数组。'],
           ],
         },
       },
       {
         id: 't3-table',
         num: '02',
-        title: 'Hot 100 本专题题型归类（2 题 + 联动 #76）',
+        title: 'Hot 100 题型对照（2 题 + 联动 #76）',
         block: {
           type: 'table',
           table: {
-            headers: ['题目', '窗口类型', '窗内维护结构'],
+            headers: ['题目', '窗口类型', '维护结构'],
             rows: [
               {
                 highlight: true,
                 cells: [
                   { rich: [{ problem: 3 }], bold: true },
                   { text: '变长窗口（求最长）' },
-                  { rich: [{ term: 'HashSet' }, ' 判重，遇重持续 ', { code: 'while' }, ' 删左。'] },
+                  { rich: [{ term: 'HashSet' }, ' 判重，遇重持续 ', { code: 'while' }, ' 移出左侧字符。'] },
                 ],
               },
               {
                 cells: [
                   { text: '#438 找到所有字母异位词', bold: true },
-                  { text: '定长窗口（长度 = p.len）' },
-                  { rich: ['两个 ', { code: 'int[26]' }, ' 增量维护频次，', { code: 'Arrays.equals' }, ' O(26) 判定。'] },
+                  { text: '定长窗口（长 = p.len）' },
+                  { rich: ['两个 ', { code: 'int[26]' }, ' 记频次，', { code: 'Arrays.equals' }, ' 判断是否匹配。'] },
                 ],
               },
               {
                 cells: [
                   { text: '#76 最小覆盖子串（专题 04）', bold: true },
                   { text: '变长窗口（求最短）' },
-                  { rich: [{ code: 'int[128]' }, ' + ', { code: 'matched' }, ' 达标计数器，达标后尽量左缩。'] },
+                  { rich: [{ code: 'int[128]' }, ' + 达标种类计数器，覆盖后尽量右移 left。'] },
                 ],
               },
             ],
@@ -272,69 +270,65 @@ export const TOPICS_PART_1: GuideDocumentData[] = [
       {
         id: 't3-pitfalls',
         num: '03',
-        title: '高频避坑与口诀',
+        title: '写代码注意',
         block: {
           type: 'checklist',
           rules: [
-            [{ strong: '缩窗必须用 while 而非 if：' }, '遇重复可能要连删好几个左侧字符才能把旧重复值挤出去（如 ', { code: '"abba"' }, '）。'],
-            [{ strong: '数组含负数不能硬套滑窗：' }, '负数会破坏“扩张必增、收缩必减”的单调性，含负数的连续子数组求和请直接转 ', { topic: 4, label: '专题 04 前缀和' }, '！'],
-            [{ strong: '长度公式别差 1：' }, '闭区间 ', { code: '[left, right]' }, ' 长度永远是 ', { code: 'right - left + 1' }, '。'],
+            [{ strong: '缩窗用 while 不用 if：' }, '一个重复字符可能需要连续移除左侧好几个字符才能消掉（如 ', { code: '"abba"' }, '）。'],
+            [{ strong: '数组含负数不能硬滑窗：' }, '负数会让“右扩变大、左缩变小”失效，这类求和题改用 ', { topic: 4, label: '专题 04 前缀和' }, '。'],
+            [{ strong: '闭区间长度别漏 + 1：' }, { code: '[left, right]' }, ' 包含两端点，长度为 ', { code: 'right - left + 1' }, '。'],
           ],
         },
       },
     ],
   },
 
-  // 4. 子串 (前缀和, 单调队列等)
+  // 4. 子串
   {
     key: 'topic-4',
     topicId: 4,
     repProblemId: 239,
     badge: '专题 04 · 子串进阶',
     title: '子串进阶通用思维（前缀和 · 单调队列 · 覆盖滑窗）',
-    subtitle: '破除滑窗失效场景 · 区间和转差值 · 窗口最值增量维护',
+    subtitle: '含负数求和用前缀和 · 窗口最值用单调队列 · 字符覆盖用双频次数组',
     intro: [
-      '当普通滑动窗口搞不定连续子数组/子串时（比如',
-      { red: '数组含负数' },
-      '或',
-      { blue: '要实时问窗口里的最大值' },
-      '），本专题给出三把进阶重武器：前缀和 + 哈希、单调队列、双计数覆盖滑窗。',
+      '普通滑动窗口解决不了两类连续区间题：数组含负数导致无单调性，以及需要实时查询窗口内最大值。本专题 3 道题正好对应三种补充做法。',
     ],
     agenda: [
-      '三道题分别解决哪类“普通滑窗做不到”的痛点',
-      '单调队列“存下标 + 双端淘汰”的标准范式',
-      '专题 04 全题型对照（3 题）与避坑',
+      '三道题分别解决什么瓶颈',
+      '单调队列“存下标 + 双端淘汰”写法',
+      '前缀和初始化与边界注意',
     ],
     sections: [
       {
         id: 't4-table',
         num: '01',
-        title: '三大痛点 → 三把武器对照（3 题）',
+        title: 'Hot 100 题型对照（3 题）',
         block: {
           type: 'table',
           table: {
-            headers: ['题目', '为什么普通滑窗不够', '专属破局武器'],
+            headers: ['题目', '普通滑窗卡在哪', '对应做法'],
             rows: [
               {
                 cells: [
                   { text: '#560 和为 K 的子数组', bold: true },
-                  { text: '含负数，窗口扩大和可能变小，无单调性' },
-                  { rich: [{ term: '前缀和' }, ' + HashMap：找 ', { code: 'sum - k' }, ' 频次，初始化 ', { code: '(0, 1)' }, ' + ', { term: '先查后存' }, '。'] },
+                  { text: '含负数，窗口扩缩不具备单调性' },
+                  { rich: [{ term: '前缀和' }, ' + HashMap：查 ', { code: 'sum - k' }, ' 出现次数，初始化 ', { code: 'map.put(0, 1)' }, ' 并 ', { term: '先查后存' }, '。'] },
                 ],
               },
               {
                 highlight: true,
                 cells: [
                   { rich: [{ problem: 239 }], bold: true },
-                  { text: '单一变量记 max 在最大值滑出窗口后会失效' },
-                  { rich: [{ term: '单调队列' }, '（', { term: 'ArrayDeque' }, ' 存下标）：队首出过期，队尾踢小值，队首永远最大。'] },
+                  { text: '单个 max 变量在最大值滑出左边界后失效' },
+                  { rich: [{ term: '单调队列' }, '（', { ds: 'stack-queue', label: 'ArrayDeque' }, ' 存下标）：队首踢过期，队尾踢较小值，队首即当前最大。'] },
                 ],
               },
               {
                 cells: [
                   { text: '#76 最小覆盖子串', bold: true },
-                  { text: '字符集含大小写且需 O(1) 判定是否全部覆盖' },
-                  { rich: [{ code: 'int[128]' }, ' 记需求与窗口 + ', { code: 'needCount / matched' }, ' 达标后左缩。'] },
+                  { text: '含大小写且要 O(1) 判断是否已覆盖全部目标字符' },
+                  { rich: [{ code: 'int[128]' }, ' 记需求与现状，配达标计数器，达标后左缩求最短。'] },
                 ],
               },
             ],
@@ -344,13 +338,13 @@ export const TOPICS_PART_1: GuideDocumentData[] = [
       {
         id: 't4-pitfalls',
         num: '02',
-        title: '高频避坑与口诀',
+        title: '写代码注意',
         block: {
           type: 'checklist',
           rules: [
-            [{ strong: '前缀和别忘 map.put(0, 1)：' }, '否则从下标 0 开始恰好等于 k 的子数组会漏算；且必须先查 ', { code: 'sum - k' }, ' 再 put 当前 sum（防 k=0 自匹配空区间）。'],
-            [{ strong: '单调队列一定存下标：' }, '既能用 ', { code: 'nums[idx]' }, ' 比大小，又能用 ', { code: 'peekFirst() < i - k + 1' }, ' 判断是否滑出窗口。'],
-            [{ strong: '窗口形成后再录结果：' }, '#239 在 ', { code: 'i + 1 >= k' }, ' 时才往 ', { code: 'res[i - k + 1]' }, ' 写队首值。'],
+            [{ strong: '前缀和初始化 (0, 1) 且先查后存：' }, '前者处理从下标 0 开始的子数组，后者防止 ', { code: 'k = 0' }, ' 时把空区间算进去（见 ', { guide: 'init-sentinels', label: '初始化与哨兵技巧' }, '）。'],
+            [{ strong: '单调队列存下标不存值：' }, '既能用 ', { code: 'nums[idx]' }, ' 比较大小，又能用 ', { code: 'peekFirst() < i - k + 1' }, ' 判断是否滑出窗口。'],
+            [{ strong: '窗口凑满 k 个再写答案：' }, '#239 在 ', { code: 'i + 1 >= k' }, ' 时把队首写入 ', { code: 'res[i - k + 1]' }, '。'],
           ],
         },
       },
@@ -364,61 +358,58 @@ export const TOPICS_PART_1: GuideDocumentData[] = [
     repProblemId: 56,
     badge: '专题 05 · 普通数组',
     title: '普通数组通用思维',
-    subtitle: '排序理顺 · 前后缀拆分 · 三次翻转 · 原地哈希置换',
+    subtitle: '排序合并 · 前后缀拆分 · 三次翻转 · 原地置换',
     intro: [
-      '普通数组题看着五花八门，其实底层就 ',
-      { blue: '4 种高复用套路' },
-      '：区间先排序、禁除法拆左右积、原地轮转靠三次翻转、O(1) 空间找缺失靠下标归位。',
+      'Hot 100 普通数组的 5 道题各自对应一种高频数组处理手法：负前缀舍弃、排序后线性合并、三次翻转原地轮转、左右乘积避开除法、下标归位实现 O(1) 空间查找。',
     ],
     agenda: [
-      '四大数组高阶技巧一张表吃透',
-      '区间合并“先按左端点排 + 末尾补结算”细节',
-      '专题 05 全题型对照（5 题）与避坑',
+      '5 道数组题的对应技巧',
+      '原地操作与循环收尾的常见边界坑',
     ],
     sections: [
       {
         id: 't5-table',
         num: '01',
-        title: 'Hot 100 本专题 5 题核心手法',
+        title: 'Hot 100 题型对照（5 题）',
         block: {
           type: 'table',
           table: {
-            headers: ['题目', '专属技巧', '一句话核心动作'],
+            headers: ['题目', '核心手法', '要点'],
             rows: [
               {
                 cells: [
                   { text: '#53 最大子数组和', bold: true },
-                  { text: 'Kadane / 贪心 DP' },
-                  { text: '负前缀必拖后腿直接抛弃：cur = max(nums[i], cur + nums[i])。' },
+                  { text: 'Kadane / 贪心' },
+                  { text: '前面累加和为负就从当前数重新开始：cur = max(nums[i], cur + nums[i])。' },
                 ],
               },
               {
                 highlight: true,
                 cells: [
                   { rich: [{ problem: 56 }], bold: true },
-                  { text: '左端点排序 + 贪心合并' },
-                  { rich: ['排序后只看 ', { code: 'curStart <= end' }, '：重叠扩右端，不重叠结算，循环尾补一刀。'] },
+                  { text: '左端点排序 + 贪心' },
+                  { rich: ['排序后重叠区间相邻；', { code: 'curStart <= end' }, ' 扩展右端，否则结算前一段，循环后补录最后一段。'] },
                 ],
               },
               {
                 cells: [
                   { text: '#189 轮转数组', bold: true },
                   { text: '三次原地翻转' },
-                  { rich: [{ code: 'k %= n' }, ' 后：全翻转 → 翻前 k → 翻后 n-k，O(1) 空间搞定。'] },
+                  { rich: ['先 ', { code: 'k %= n' }, '，再整体翻转 → 翻前 k 个 → 翻后 n-k 个。'] },
                 ],
               },
               {
                 cells: [
                   { text: '#238 除自身以外数组的乘积', bold: true },
                   { text: '前缀积 × 后缀积' },
-                  { text: '不能用除法（且怕 0）：结果数组先装左积，再倒扫乘右积。' },
+                  { text: '题目禁止用除法；先从左往右往结果数组填前缀积，再从右往左用一个变量累乘后缀积。' },
                 ],
               },
               {
                 cells: [
                   { text: '#41 缺失的第一个正数', bold: true },
                   { text: '原地哈希置换' },
-                  { rich: ['答案必在 [1, n+1]；while 把合法数 ', { code: 'x' }, ' 换到下标 ', { code: 'x - 1' }, '，首个错位即答案。'] },
+                  { rich: ['答案落在 ', { code: '[1, n+1]' }, '；while 把每个合法值 ', { code: 'x' }, ' 换到下标 ', { code: 'x - 1' }, '，最后首个 ', { code: 'nums[i] != i + 1' }, ' 即答案。'] },
                 ],
               },
             ],
@@ -428,13 +419,13 @@ export const TOPICS_PART_1: GuideDocumentData[] = [
       {
         id: 't5-pitfalls',
         num: '02',
-        title: '高频避坑与口诀',
+        title: '写代码注意',
         block: {
           type: 'checklist',
           rules: [
-            [{ strong: '轮转必先取模：' }, '#189 的 k 可能大于数组长度 n，忘写 ', { code: 'k %= n' }, ' 必越界。'],
-            [{ strong: '原地置换用 while 且判目标不相等：' }, '#41 交换条件必须带 ', { code: 'nums[nums[i] - 1] != nums[i]' }, '，否则遇重复数字死循环！'],
-            [{ strong: '区间合并别漏最后一组：' }, '双变量暂存法退出循环后务必补 ', { code: 'mergeList.add(new int[]{start, end})' }, '。'],
+            [{ strong: '#189 先做 k %= n：' }, 'k 可以大于数组长度 n，不取模会越界。'],
+            [{ strong: '#41 置换条件带去重判断：' }, 'while 里必须加 ', { code: 'nums[nums[i] - 1] != nums[i]' }, '，否则数组含重复数字会死循环。'],
+            [{ strong: '#56 别漏最后一段区间：' }, '双变量暂存法结束循环后还要补一次 ', { code: 'mergeList.add(new int[]{start, end})' }, '。'],
           ],
         },
       },
@@ -448,54 +439,51 @@ export const TOPICS_PART_1: GuideDocumentData[] = [
     repProblemId: 54,
     badge: '专题 06 · 矩阵',
     title: '矩阵通用思维',
-    subtitle: '四边界收缩 · 原地首行首列标记 · 几何分解 · 右上角 Z 字搜索',
+    subtitle: '首行首列复用标记 · 四边界收缩 · 转置加翻转 · 右上角单调搜索',
     intro: [
-      '矩阵题不考花哨数据结构，专考',
-      { strong: '“O(1) 原地空间”与“下标边界控制”' },
-      '。记住 4 道代表题的 4 种视角，所有二维网格操作都能丝滑手撕。',
+      '矩阵题重点在于 O(1) 额外空间和清晰的下标边界控制。记住下面 4 道题各自的处理视角，就能覆盖常见二维数组操作。',
     ],
     agenda: [
-      '四种经典矩阵建模视角',
-      '单行/单列防越界与原地旋转公式',
-      '专题 06 全题型对照（4 题）',
+      '4 道矩阵题的核心建模视角',
+      '防越界和原地操作容易出错的下标细节',
     ],
     sections: [
       {
         id: 't6-table',
         num: '01',
-        title: 'Hot 100 本专题 4 题核心视角',
+        title: 'Hot 100 题型对照（4 题）',
         block: {
           type: 'table',
           table: {
-            headers: ['题目', '核心视角', '一秒记牢公式'],
+            headers: ['题目', '处理方式', '关键步骤'],
             rows: [
               {
                 cells: [
                   { text: '#73 矩阵置零', bold: true },
-                  { text: '原地标记复用' },
-                  { text: '用两个 boolean 先记首行/首列本来有没有 0，再用首行首列当其余行列的置零标记牌。' },
+                  { text: '复用首行首列作标记' },
+                  { text: '先用两个 boolean 记首行/首列原本有没有 0，再用首行首列存其余行列的置零标记，最后处理首行首列。' },
                 ],
               },
               {
                 highlight: true,
                 cells: [
                   { rich: [{ problem: 54 }], bold: true },
-                  { text: '四边界剥洋葱' },
-                  { rich: [{ term: '边界收缩' }, '：右→下→左→上逐边收缩，每条边判 ', { code: 'res.size() < m * n' }, ' 防单行/单列重走。'] },
+                  { text: '四边界收缩模拟' },
+                  { rich: [{ term: '边界收缩' }, '：按右→下→左→上逐边走并内缩边界，每条边判 ', { code: 'res.size() < m * n' }, '。'] },
                 ],
               },
               {
                 cells: [
                   { text: '#48 旋转图像', bold: true },
-                  { text: '几何操作拆解' },
-                  { text: '顺时针 90° = 主对角线转置（swap [i][j] 与 [j][i]）+ 每行左右翻转。' },
+                  { text: '转置 + 水平翻转' },
+                  { text: '顺时针 90° 等价于沿主对角线交换 matrix[i][j] 和 matrix[j][i]，再把每一行左右翻转。' },
                 ],
               },
               {
                 cells: [
                   { text: '#240 搜索二维矩阵 II', bold: true },
-                  { text: '右上角抽象 BST' },
-                  { text: '从右上角 (0, n-1) 出发：当前值 > target 往左，当前值 < target 往下，O(m+n)。' },
+                  { text: '右上角出发排行列' },
+                  { text: '从 (0, n-1) 起步，当前值 > target 往左移一列，当前值 < target 往下移一行，时间 O(m + n)。' },
                 ],
               },
             ],
@@ -505,13 +493,13 @@ export const TOPICS_PART_1: GuideDocumentData[] = [
       {
         id: 't6-pitfalls',
         num: '02',
-        title: '高频避坑与口诀',
+        title: '写代码注意',
         block: {
           type: 'checklist',
           rules: [
-            [{ strong: '转置内层循环从 j = i + 1 开始：' }, '#48 如果从 j = 0 遍历全表，每个元素会换两次等于没换！'],
-            [{ strong: 'Z 字搜索起点选右上或左下：' }, '只有右上/左下是一侧全变小、一侧全变大的“单调分岔口”，左上和右下无法排除行/列。'],
-            [{ strong: '螺旋矩阵防单行/单列倒走：' }, '四条边每次迭代都带 ', { code: 'res.size() < m * n' }, ' 是最稳、最不易漏判的防越界写法。'],
+            [{ strong: '#48 转置内层从 j = i + 1 开始：' }, '如果从 j = 0 开始，每个元素会被换两次等于原样没动。'],
+            [{ strong: '#240 起点选右上角或左下角：' }, '只有这两个角满足“一个方向变小、另一个方向变大”，左上角和右下角无法做排除。'],
+            [{ strong: '#54 单行/单列防重复走：' }, '四条边的循环条件都带 ', { code: 'res.size() < m * n' }, '，凑满元素立刻停下。'],
           ],
         },
       },

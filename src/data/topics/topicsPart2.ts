@@ -8,66 +8,62 @@ export const TOPICS_PART_2: GuideDocumentData[] = [
     repProblemId: 146,
     badge: '专题 07 · 链表',
     title: '链表通用思维',
-    subtitle: '哨兵消边界 · 快慢找中点/环 · 改链存后继 · 双向链表+哈希',
+    subtitle: '哑节点 · 快慢指针 · 三指针反转 · 双向链表配哈希',
     intro: [
-      '链表占了 Hot 100 整整 ',
-      { strong: '14 道题' },
-      '，但底层全是 ',
-      { blue: '4 套标准动作的排列组合' },
-      '：加哑节点、快慢指针、反转链表、归并/设计。写链表题切忌凭空脑补，纸上画 3 个节点标清指针次序就零失误。',
+      'Hot 100 的 14 道链表题，拆到底层基本都是 4 个动作的组合：挂哑节点、快慢指针、反转链表、指针合并或双向链表摘插。写前画 3 个节点确认指针修改顺序，能省掉大部分空指针排查。',
     ],
     agenda: [
-      '链表四大基本功（占 90% 考点）',
-      '14 道链表题按动作族快速分组',
-      '指针改写顺序与设计题（LRU）避坑',
+      '链表四组常用动作',
+      '14 道链表题按动作族分组',
+      '判空、断链与 LRU 的细节注意',
     ],
     sections: [
       {
         id: 't7-formula',
         num: '01',
-        title: '链表四大基本功',
+        title: '链表四组基础动作',
         block: {
           type: 'formula',
           parts: [
-            { text: '哨兵节点', sub: '消除头节点特判', accent: 'blue' },
-            { text: '快慢指针', sub: '中点 / 倒数第N / 判环' },
-            { text: '三指针反转', sub: '先存 next 再掉头', accent: 'red' },
-            { text: '哈希 + 双向', sub: 'O(1) 定位与摘插' },
+            { text: '哑节点', sub: '消除头节点特判', accent: 'blue' },
+            { text: '快慢指针', sub: '中点 / 倒数第 N / 环' },
+            { text: '三指针反转', sub: '先存 next 再改向', accent: 'red' },
+            { text: '哈希 + 双链', sub: 'O(1) 查节点与摘插' },
           ],
           bullets: [
-            ['只要', { strong: '头节点可能被删除、交换或新建' }, '，无脑先挂 ', { term: '哨兵节点' }, ' ', { code: 'ListNode dummy = new ListNode(0, head)' }, '，最后返回 ', { code: 'dummy.next' }, '。'],
-            ['反转 / 排序 / 回文 / K 组翻转，本质全是「找切分点 + 反转子链 + 重新拼接」的组合拳。'],
+            ['头节点可能变动或需要新建结果链表时，先建 ', { term: '哨兵节点' }, ' ', { code: 'dummy' }, '，最后返回 ', { code: 'dummy.next' }, '。'],
+            ['常用指针原语代码见 ', { ds: 'linked-list', label: '链表操作原语页' }, '。'],
           ],
         },
       },
       {
         id: 't7-table',
         num: '02',
-        title: 'Hot 100 链表 14 题分组地图',
+        title: 'Hot 100 链表 14 题分组',
         block: {
           type: 'table',
           table: {
-            headers: ['子题族', '涵盖题目', '统一套路'],
+            headers: ['分组', '包含题目', '通用思路'],
             rows: [
               {
                 cells: [
                   { text: '快慢指针 / 环 / 相交', bold: true, accent: 'blue' },
-                  { text: '#160 相交、#141 环、#142 环入口、#19 删倒数N、#234 回文' },
-                  { rich: ['快二慢一找中点/判环（', { term: 'Floyd判圈' }, '）；相交靠“走完自己走对方”对齐路程。'] },
+                  { text: '#160、#141、#142、#19、#234' },
+                  { rich: ['快 2 慢 1 找中点或判环（', { term: 'Floyd判圈' }, '）；#160 走完本链切去对方链表对齐总步数。'] },
                 ],
               },
               {
                 cells: [
-                  { text: '反转与局部重排', bold: true, accent: 'blue' },
-                  { text: '#206 反转、#24 两两交换、#25 K 个一组翻转' },
-                  { text: '暂存 next → 掉转指针 → 整体推进；分组翻转记住 prevTail 和 nextHead 两根衔接针。' },
+                  { text: '反转与局部交换', bold: true, accent: 'blue' },
+                  { text: '#206、#24、#25' },
+                  { text: '先存 next 再改指向；分组反转留住前驱尾和下一组头便于接回。' },
                 ],
               },
               {
                 cells: [
-                  { text: '归并、相加与排序', bold: true, accent: 'blue' },
-                  { text: '#21 合并两链、#23 合并 K 链、#2 两数相加、#148 排序链表' },
-                  { text: '哑节点尾插法；#148 = 快慢找中点断链 + 归并排序；#23 用小顶堆或分治合并。' },
+                  { text: '合并、相加与排序', bold: true, accent: 'blue' },
+                  { text: '#21、#23、#2、#148' },
+                  { text: '哑节点尾插；#148 快慢找中点断链后归并排序；#23 用小顶堆或分治合并 K 路。' },
                 ],
               },
               {
@@ -75,7 +71,7 @@ export const TOPICS_PART_2: GuideDocumentData[] = [
                 cells: [
                   { text: '哈希联动与设计', bold: true, accent: 'red' },
                   { rich: ['#138 随机链表复制、', { problem: 146 }] },
-                  { rich: ['HashMap 解决 O(1) 节点定位；LRU 配 ', { term: '双向链表' }, ' + 头尾双哨兵实现 O(1) 移头删尾。'] },
+                  { rich: ['HashMap 负责 O(1) 定位节点；LRU 搭配 ', { term: '双向链表' }, ' 与头尾双哨兵做到 O(1) 移头和删尾。'] },
                 ],
               },
             ],
@@ -85,13 +81,13 @@ export const TOPICS_PART_2: GuideDocumentData[] = [
       {
         id: 't7-pitfalls',
         num: '03',
-        title: '高频避坑与口诀',
+        title: '写代码注意',
         block: {
           type: 'checklist',
           rules: [
-            [{ strong: '快指针判空永远写两层：' }, { code: 'while (fast != null && fast.next != null)' }, '，少一层就会在 ', { code: 'fast.next.next' }, ' 空指针。'],
-            [{ strong: '归并排序找中点必须断链：' }, '#148 找左中点（fast 从 ', { code: 'head.next' }, ' 起步），然后 ', { code: 'slow.next = null' }, ' 斩断左右两半，否则两节点死递归！'],
-            [{ strong: 'LRU 节点必须存 key：' }, '超容淘汰 ', { code: 'tail.prev' }, ' 时要同步 ', { code: 'map.remove(last.key)' }, '，没存 key 就删不掉哈希表。'],
+            [{ strong: '快指针判空写两层：' }, { code: 'while (fast != null && fast.next != null)' }, '，顺序不能倒。'],
+            [{ strong: '#148 归并找中点要断链：' }, 'fast 从 ', { code: 'head.next' }, ' 出发找到左中点后，务必 ', { code: 'slow.next = null' }, '，否则两节点死循环。'],
+            [{ strong: '#146 节点必须存 key：' }, '淘汰 ', { code: 'tail.prev' }, ' 时要同步调用 ', { code: 'map.remove(oldest.key)' }, '。'],
           ],
         },
       },
@@ -105,57 +101,56 @@ export const TOPICS_PART_2: GuideDocumentData[] = [
     repProblemId: 236,
     badge: '专题 08 · 二叉树',
     title: '二叉树通用思维',
-    subtitle: '明确递归语义 · 前序传下 · 中序用 BST · 后序自底汇总 · 层序锁 size',
+    subtitle: '按依赖方向选前/中/后/层序 · 明确单层递归语义',
     intro: [
-      '二叉树有 ',
-      { strong: '15 道题' },
-      '，是 Hot 100 题量第一大专题。写递归切忌“人肉展开整棵树”，只需想清',
-      { blue: '站在单个节点 root 上：我向左右子树要什么？我给父节点返回什么？' },
+      '二叉树有 15 道题。写树递归时不要试图在脑子里把整棵树展开，先想清站在单个节点上“需要向子树要什么、给父节点返回什么”（详细设计方法见 ',
+      { guide: 'recursion-design', label: '递归与回溯通用设计' },
+      '）。',
     ],
     agenda: [
-      '四种遍历顺序的精确分工（前 / 中 / 后 / 层序）',
-      '15 道二叉树题的四大家族映射',
-      '树形 DP 与 BST 验证的高频坑点',
+      '前序、中序、后序、层序各自适用什么题',
+      '15 道二叉树题的四类归组',
+      'BST 边界和树上前缀和的常见错点',
     ],
     sections: [
       {
-        id: 't8-contrast',
+        id: 't8-order',
         num: '01',
-        title: '四种遍历什么时候选哪一种？',
+        title: '四种遍历顺序怎么选',
         block: {
           type: 'items',
           items: [
             {
               label: '后序（左→右→根）',
-              title: '父节点决策依赖子树结果（最高频！）',
+              title: '父节点依赖子树计算结果时用后序',
               codeBadge: '自底向上汇总',
               notes: [
-                ['先拿 ', { code: 'left' }, ' 和 ', { code: 'right' }, ' 的返回值，再在当前节点汇总或顺手更新全局变量。'],
+                ['先拿 ', { code: 'left' }, ' 和 ', { code: 'right' }, ' 的返回值，再在当前节点决策或更新全局答案。'],
                 ['代表：', { problem: 236 }, '、#104 最大深度、#543 直径、#124 最大路径和。'],
               ],
             },
             {
               label: '中序（左→根→右）',
-              title: '凡是二叉搜索树（BST），先想到中序有序！',
-              codeBadge: 'BST 升序性质',
+              title: '二叉搜索树（BST）题优先想中序有序',
+              codeBadge: 'BST 升序',
               notes: [
-                ['BST 中序遍历天然严格递增 → 直接秒杀 #98 验证 BST、#230 第 K 小元素、#108 有序数组转 BST。'],
+                ['BST 中序遍历严格递增，对应 #98 验证 BST、#230 第 K 小元素、#108 有序数组转 BST。'],
               ],
             },
             {
               label: '前序（根→左→右）',
-              title: '自顶向下携带状态 / 路径 / 构造树',
-              codeBadge: '自顶向下传递',
+              title: '自顶向下传状态、建树或改结构',
+              codeBadge: '自顶向下',
               notes: [
-                ['代表：#105 前中序建树、#114 展开链表、#226 翻转、#437 路径总和 III（携前缀和 + 回溯减一）。'],
+                ['代表：#105 前中序建树、#114 展链表、#226 翻转、#437 路径总和 III。'],
               ],
             },
             {
               label: '层序（BFS 队列）',
-              title: '按层处理或找每层极值/边界',
+              title: '按层收集或找每层边界',
               codeBadge: 'int size = q.size()',
               notes: [
-                ['代表：#102 层序遍历、#199 右视图（每层最后一个）、#101 对称树迭代校验。'],
+                ['代表：#102 层序遍历、#199 右视图（每层末元素）；代码模板见 ', { ds: 'tree-graph', label: '树与图速查' }, '。'],
               ],
             },
           ],
@@ -164,39 +159,39 @@ export const TOPICS_PART_2: GuideDocumentData[] = [
       {
         id: 't8-table',
         num: '02',
-        title: 'Hot 100 二叉树 15 题速查分组',
+        title: 'Hot 100 二叉树 15 题分组',
         block: {
           type: 'table',
           table: {
-            headers: ['子家族', '涵盖题目', '关键抓手'],
+            headers: ['分组', '题目', '要点'],
             rows: [
               {
                 highlight: true,
                 cells: [
                   { text: '后序自底汇总', bold: true, accent: 'blue' },
                   { rich: [{ problem: 236 }, '、#104、#543、#124'] },
-                  { rich: ['直径 & 最大路径和区分「', { strong: '向上返回的单边贡献' }, '」与「', { strong: '经过当前根的全局答案' }, '」。'] },
+                  { text: '#543 和 #124 区分“向上返回的单边贡献”和“左右合并更新全局答案”。' },
                 ],
               },
               {
                 cells: [
-                  { text: 'BST 有序利用', bold: true, accent: 'blue' },
-                  { text: '#98 验证 BST、#230 第 K 小、#108 有序数组建 BST' },
-                  { text: '中序递增；#98 上下界初值要用 Long.MIN_VALUE / Long.MAX_VALUE 防节点值为 int 极值。' },
+                  { text: 'BST 有序性质', bold: true, accent: 'blue' },
+                  { text: '#98、#230、#108' },
+                  { text: '#98 上下界用 Long.MIN_VALUE / Long.MAX_VALUE 避免节点值为 int 极值时误判。' },
                 ],
               },
               {
                 cells: [
-                  { text: '遍历、层序与对称', bold: true, accent: 'blue' },
-                  { text: '#94 中序、#102 层序、#199 右视图、#101 对称、#226 翻转' },
-                  { text: '层序固定套路：每轮先锁定当前层 size，循环 poll size 次。' },
+                  { text: '基础遍历与对称', bold: true, accent: 'blue' },
+                  { text: '#94、#102、#199、#101、#226' },
+                  { text: '层序遍历每轮先锁定 size 再循环 poll。' },
                 ],
               },
               {
                 cells: [
-                  { text: '构造、改造与路径', bold: true, accent: 'blue' },
-                  { text: '#105 建树、#114 展链表、#437 路径总和 III' },
-                  { text: '#105 用 HashMap O(1) 定位中序根下标；#437 树上前缀和别忘退出时 count-1。' },
+                  { text: '构造、展开与路径和', bold: true, accent: 'blue' },
+                  { text: '#105、#114、#437' },
+                  { text: '#105 用 HashMap 存中序下标 O(1) 切左右；#437 用树上前缀和并在离开节点前减 1。' },
                 ],
               },
             ],
@@ -206,13 +201,13 @@ export const TOPICS_PART_2: GuideDocumentData[] = [
       {
         id: 't8-pitfalls',
         num: '03',
-        title: '高频避坑与口诀',
+        title: '写代码注意',
         block: {
           type: 'checklist',
           rules: [
-            [{ strong: '#98 验证 BST 绝不只比左右孩子：' }, '整棵左子树必须都小于根！维护全局上下界 ', { code: '(min, max)' }, ' 或中序前驱 ', { code: 'prev' }, ' 且用 ', { code: 'long' }, '。'],
-            [{ strong: '#124 负贡献剪枝：' }, '子树路径和为负直接 ', { code: 'Math.max(0, dfs(child))' }, ' 舍弃，不拖累父节点。'],
-            [{ strong: '#437 路径和溢出 & 回溯清场：' }, '节点值可达 ±10⁹，累加和必须用 ', { code: 'long' }, '；离开当前节点前必须撤销 map 中的前缀和计数。'],
+            [{ strong: '#98 不能只比左右直接子节点：' }, '整棵左子树所有节点都要小于根，必须传全局上下界 ', { code: '(min, max)' }, ' 或按中序比前驱。'],
+            [{ strong: '#124 负路径贡献直接置 0：' }, '子树最大单边和小于 0 时用 ', { code: 'Math.max(0, dfs(child))' }, ' 舍弃。'],
+            [{ strong: '#437 前缀和开 long 且退出减 1：' }, '防止路径累加溢 int，同时不污染兄弟子树。'],
           ],
         },
       },
@@ -226,54 +221,53 @@ export const TOPICS_PART_2: GuideDocumentData[] = [
     repProblemId: 207,
     badge: '专题 09 · 图论',
     title: '图论通用思维',
-    subtitle: '网格 DFS 泛洪 · 多源 BFS 最短路 · 拓扑排序判环 · Trie 前缀树',
+    subtitle: '网格 DFS 泛洪 · 多源 BFS · 有向图拓扑排序 · Trie 前缀树',
     intro: [
-      'Hot 100 图论精选了 ',
-      { strong: '4 道含金量极高的母题' },
-      '，刚好一人代表图论的一个经典分支：连通块 DFS、无权图多源 BFS、有向图拓扑排序、字典树设计。',
+      'Hot 100 图论的 4 道题各自对应一种基础模型：网格连通块、多源最短步数、依赖关系判环、字典树设计。建图脚手架见 ',
+      { ds: 'tree-graph', label: '树与图速查页' },
+      '。',
     ],
     agenda: [
-      '四大图论场景一眼匹配模型',
-      '邻接表 + 入度表标准建图模板',
-      '专题 09 全题型对照（4 题）与避坑',
+      '4 道题分别对应的图论模型',
+      '建图方向与 BFS 防重标记时机',
     ],
     sections: [
       {
         id: 't9-table',
         num: '01',
-        title: 'Hot 100 图论 4 题各自代表的模型',
+        title: 'Hot 100 图论 4 题对照',
         block: {
           type: 'table',
           table: {
-            headers: ['题目', '图论模型', '核心数据结构与动作'],
+            headers: ['题目', '模型', '核心做法'],
             rows: [
               {
                 cells: [
                   { text: '#200 岛屿数量', bold: true },
-                  { text: '网格连通块（DFS 泛洪）' },
-                  { text: '遇 "1" 计数 +1，四方向 DFS 原地改成 "0" 淹没防重访。' },
+                  { text: '网格连通块（DFS）' },
+                  { text: '遇 "1" 计数加一，四方向 DFS 原地改成 "0" 避免重复计入。' },
                 ],
               },
               {
                 cells: [
                   { text: '#994 腐烂的橘子', bold: true },
                   { text: '多源 BFS（最短时间）' },
-                  { text: '所有初始烂橘子齐入 Queue，按层 size 扩散计分钟，同时维护 fresh 计数。' },
+                  { text: '所有初始烂橘子同时入队，按层 size 扩散计分钟，同步减少 fresh 计数。' },
                 ],
               },
               {
                 highlight: true,
                 cells: [
                   { rich: [{ problem: 207 }], bold: true },
-                  { text: '有向图判环（拓扑排序）' },
-                  { rich: [{ term: '邻接表' }, ' + ', { code: 'indegree[]' }, ' + Queue：入度 0 先入队，逐层剥离看 ', { code: 'count == numCourses' }, '。'] },
+                  { text: '拓扑排序（有向图判环）' },
+                  { rich: [{ term: '邻接表' }, ' + ', { code: 'indegree[]' }, ' + 队列，入度 0 先入队，最终看处理数是否等于 ', { code: 'numCourses' }, '。'] },
                 ],
               },
               {
                 cells: [
                   { text: '#208 实现 Trie', bold: true },
-                  { text: '字典树（26 叉树）' },
-                  { rich: ['节点含 ', { code: 'Trie[] children = new Trie[26]' }, ' 与 ', { code: 'boolean isEnd' }, '；search 与 startsWith 复用 ', { code: 'searchPrefix' }, '。'] },
+                  { text: '26 叉前缀树' },
+                  { rich: [{ code: 'Trie[] children = new Trie[26]' }, ' + ', { code: 'boolean isEnd' }, '；search 和 startsWith 复用同一个前缀查找函数。'] },
                 ],
               },
             ],
@@ -283,13 +277,13 @@ export const TOPICS_PART_2: GuideDocumentData[] = [
       {
         id: 't9-pitfalls',
         num: '02',
-        title: '高频避坑与口诀',
+        title: '写代码注意',
         block: {
           type: 'checklist',
           rules: [
-            [{ strong: '建有向边千万别搞反方向：' }, '#207 中 ', { code: '[a, b]' }, ' 表示“先学 b 再学 a”，边是 ', { code: 'b -> a' }, '，', { code: 'indegree[a]++' }, '！'],
-            [{ strong: 'BFS 防重必须在“入队时”就标记：' }, '等出队再标记 visited 会导致同一节点被多个邻居重复入队甚至内存爆炸。'],
-            [{ strong: '#994 全无新鲜橘子直接返 0：' }, '用 ', { code: 'while (!q.isEmpty() && fresh > 0)' }, ' 控制循环，防止最后一轮空扩散多加 1 分钟。'],
+            [{ strong: '#207 有向边别建反：' }, { code: '[a, b]' }, ' 是先学 b 再学 a，所以边是 ', { code: 'b -> a' }, '，', { code: 'indegree[a]++' }, '。'],
+            [{ strong: 'BFS 入队时立刻标记已访问：' }, '等到出队才标记会让同一格子被多个邻居重复塞进队列。'],
+            [{ strong: '#994 循环条件加 fresh > 0：' }, '避免最后一层已经没有新鲜橘子时多加 1 分钟。'],
           ],
         },
       },
@@ -303,32 +297,30 @@ export const TOPICS_PART_2: GuideDocumentData[] = [
     repProblemId: 46,
     badge: '专题 10 · 回溯算法',
     title: '回溯算法通用思维',
-    subtitle: '决策树建模 · 排列用 used vs 组合用 startIndex · 剪枝与深拷贝',
+    subtitle: '排列用 used[] · 组合/子集用 startIndex · 剪枝与深拷贝',
     intro: [
-      '只要题面出现',
-      { strong: '“返回所有可能的排列 / 组合 / 子集 / 分割 / 合法方案”' },
-      '（且数据规模通常 n ≤ 20），几乎 100% 是回溯。掌握一张模板 + 区分排列与组合的防重方式，8 道题一通百通。',
+      '题目要求输出所有可能的排列、组合、子集、切割或棋盘摆放（通常 n ≤ 20），用回溯按决策树枚举。写法固定为：做选择 → 递归 → 撤销选择。',
     ],
     agenda: [
-      '回溯万能三步曲：做选择 → 递归 → 撤销选择',
-      '排列（used[]） vs 组合/子集（startIndex）核心区别',
-      '专题 10 全题型对照（8 题）与避坑',
+      '排列与组合/子集的防重区别',
+      '8 道回溯题的收集时机与剪枝方式',
+      '深拷贝与撤销对称检查',
     ],
     sections: [
       {
         id: 't10-contrast',
         num: '01',
-        title: '排列 vs 组合/子集：防重方式一眼区分',
+        title: '排列 vs 组合/子集：防重方式区分',
         block: {
           type: 'contrast',
-          lead: ['写回溯第一秒先问自己：', { strong: '元素顺序不同算不算不同答案？' }],
+          lead: ['动手前先看顺序重不重要：'],
           columns: [
             {
               tag: '顺序敏感（排列）',
               title: '[1,2] 和 [2,1] 算两种',
               accent: 'blue',
               highlight: 'for (i = 0..n-1) + boolean[] used',
-              sub: '每层从 0 开始，跳过已用下标',
+              sub: '每层从 0 开始，跳过已选',
               note: ['代表：', { problem: 46 }, '。'],
             },
             {
@@ -337,76 +329,76 @@ export const TOPICS_PART_2: GuideDocumentData[] = [
               accent: 'red',
               highlight: 'for (i = startIndex..n-1)',
               sub: '只往后选不回头',
-              note: ['元素不可复用传 ', { code: 'i + 1' }, '（#78/#131）；可无限复用传 ', { code: 'i' }, '（#39 组合总和）。'],
+              note: ['元素不能重复选下层传 ', { code: 'i + 1' }, '（#78/#131）；允许无限重复选传 ', { code: 'i' }, '（#39）。'],
             },
           ],
-          rule: ['收集时机区别：', { strong: '子集（#78）每个节点都收集' }, '；排列/组合/切割/括号只在', { strong: '叶子（终止条件）收集' }, '。'],
+          rule: ['收集位置：', { strong: '子集（#78）每个递归节点都收集' }, '；其余题只在', { strong: '到达终止条件时收集' }, '。'],
         },
       },
       {
         id: 't10-table',
         num: '02',
-        title: 'Hot 100 回溯 8 题速查表',
+        title: 'Hot 100 回溯 8 题对照',
         block: {
           type: 'table',
           table: {
-            headers: ['题目', '决策树特征', '专属剪枝 / 状态'],
+            headers: ['题目', '类型与收集点', '剪枝或辅助状态'],
             rows: [
               {
                 highlight: true,
                 cells: [
                   { rich: [{ problem: 46 }], bold: true },
-                  { text: '排列 · 叶子收集' },
-                  { rich: [{ code: 'boolean[] used' }, '，满长 ', { term: '深拷贝收集' }, '。'] },
+                  { text: '排列 · 满长收集' },
+                  { rich: [{ code: 'boolean[] used' }, '，收答案必做 ', { term: '深拷贝收集' }, '。'] },
                 ],
               },
               {
                 cells: [
                   { text: '#78 子集', bold: true },
                   { text: '组合 · 全节点收集' },
-                  { text: '每进 dfs 先 res.add(new ArrayList<>(path))，循环从 start 往后。' },
+                  { text: '一进 dfs 就拷贝当前 path，循环从 start 往后。' },
                 ],
               },
               {
                 cells: [
                   { text: '#17 电话号码组合', bold: true },
-                  { text: '多集合逐层取 1' },
-                  { text: '按数字索引逐层走，StringBuilder append + deleteCharAt 撤销。' },
+                  { text: '按位展开 · 满长收集' },
+                  { text: 'StringBuilder 拼接，回溯删最后一位 deleteCharAt。' },
                 ],
               },
               {
                 cells: [
                   { text: '#39 组合总和', bold: true },
-                  { text: '可重复选组合' },
-                  { text: '先排序；remain < candidates[i] 直接 break 剪枝，下层起点仍传 i。' },
+                  { text: '可复选组合 · 凑满收集' },
+                  { text: '先排序，remain < candidates[i] 直接 break，下层起点仍传 i。' },
                 ],
               },
               {
                 cells: [
                   { text: '#22 括号生成', bold: true },
-                  { text: '二叉选左/右括号' },
-                  { text: 'left < n 可加 "("；right < left 才可加 ")"（天然保合法）。' },
+                  { text: '二叉选左右括号' },
+                  { text: 'left < n 才可放 "("，right < left 才可放 ")"。' },
                 ],
               },
               {
                 cells: [
                   { text: '#79 单词搜索', bold: true },
-                  { text: '二维网格路径回溯' },
-                  { text: '原地改字符 "#" 标记访问，返回前恢复原字符。' },
+                  { text: '网格路径回溯' },
+                  { text: '原地临时改成 "#" 防走回头路，返回前恢复原字符。' },
                 ],
               },
               {
                 cells: [
                   { text: '#131 分割回文串', bold: true },
-                  { text: '字符串切割组合' },
-                  { text: '枚举右端 i，[start..i] 是回文才切入下一层 i+1。' },
+                  { text: '字符串切割' },
+                  { text: '枚举右边界 i，[start..i] 是回文才继续切 i + 1。' },
                 ],
               },
               {
                 cells: [
                   { text: '#51 N 皇后', bold: true },
                   { text: '逐行放皇后' },
-                  { text: '列 cols、主斜线 r-c、副斜线 r+c 三个 Set/boolean 数组 O(1) 判冲突。' },
+                  { text: '列 cols、主对角线 r - c、副对角线 r + c 用集合或数组 O(1) 判冲突。' },
                 ],
               },
             ],
@@ -416,13 +408,13 @@ export const TOPICS_PART_2: GuideDocumentData[] = [
       {
         id: 't10-pitfalls',
         num: '03',
-        title: '高频避坑与口诀',
+        title: '写代码注意',
         block: {
           type: 'checklist',
           rules: [
-            [{ strong: '必写 new ArrayList<>(path)：' }, '直接 ', { code: 'res.add(path)' }, ' 是回溯第一大低级错误，最后结果全为空列表！'],
-            [{ strong: '做选择与撤销严格成对镜像：' }, '进递归前改了几个变量（', { code: 'path / used / board' }, '），出来就必须原样撤回几个。'],
-            [{ strong: '排序剪枝用 break 别用 continue：' }, '像 #39 排序后当前数已经超标，后面更大的数肯定全超标，直接 ', { code: 'break' }, '。'],
+            [{ strong: '必写 new ArrayList<>(path)：' }, '直接 ', { code: 'res.add(path)' }, ' 最后收集到的全是空列表。'],
+            [{ strong: '删尾用 path.remove(path.size() - 1)：' }, '不能传元素值，对 ', { code: 'List<Integer>' }, ' 传 ', { code: 'int' }, ' 会按索引删除。'],
+            [{ strong: '排序剪枝用 break 不用 continue：' }, '#39 排序后当前数已经超额，后面的更大，直接跳出循环。'],
           ],
         },
       },
@@ -436,97 +428,97 @@ export const TOPICS_PART_2: GuideDocumentData[] = [
     repProblemId: 34,
     badge: '专题 11 · 二分查找',
     title: '二分查找通用思维',
-    subtitle: '本质是二段性 · 一把 lowerBound 通吃边界 · 旋转数组判有序半边',
+    subtitle: '本质是二段性 · 闭区间 lowerBound 模板 · 旋转数组判有序半边',
     intro: [
-      '二分查找最怕死背五花八门的 ',
-      { code: '< / <= / mid+1 / mid-1' },
-      '。只要统一采用',
-      { blue: '左闭右闭 [left, right] + lowerBound（找首个 >= target）' },
-      '这一把尺子，Hot 100 全部 6 道二分题都能零死循环一次写对。',
+      '二分不只用于整体有序数组，只要能按条件把搜索区间一分为二、每次确定扔掉哪一半（二段性）就可以用。边界查找统一用闭区间 ',
+      { code: 'lowerBound' },
+      '，等号细节见 ',
+      { guide: 'boundary-rules', label: '边界条件与 <= 等号专项' },
+      '。',
     ],
     agenda: [
-      '破除误区：二分靠的是“二段性”，不只是整体有序',
-      'lowerBound 万能闭区间模板（左界 & 右界一次通吃）',
-      '专题 11 全题型对照（6 题）与避坑',
+      '闭区间 lowerBound 通用模板（左界、右界统一写法）',
+      '6 道二分题的二段性来源',
+      '越界与旋转数组等号注意',
     ],
     sections: [
       {
         id: 't11-code',
         num: '01',
-        title: '一把尺子通吃边界：lowerBound 标准闭区间模板',
+        title: '闭区间 lowerBound 通用模板',
         block: {
           type: 'code',
-          lead: ['闭区间 ', { code: '[left, right]' }, ' 语义最直观：循环不变量保证“', { code: 'left' }, ' 左边全 < value，', { code: 'right' }, ' 右边全 >= value”，退出时 ', { code: 'left' }, ' 就是第一个 >= value 的下标：'],
-          title: 'lowerBound.java（通用边界模板）',
-          java: `// 返回第一个 >= value 的下标；若全小于 value 则返回 nums.length
+          lead: ['闭区间 ', { code: '[left, right]' }, ' 维持“left 左侧全 < value，right 右侧全 >= value”，退出循环时 ', { code: 'left' }, ' 就是第一个 >= value 的位置：'],
+          title: 'lowerBound.java',
+          java: `// 返回第一个 >= value 的下标；全小于 value 时返回 nums.length
 private int lowerBound(int[] nums, int value) {
     int left = 0, right = nums.length - 1;
     while (left <= right) {
-        int mid = left + (right - left) / 2; // 防溢出
+        int mid = left + (right - left) / 2;
         if (nums[mid] >= value) {
-            right = mid - 1; // 答案在左侧或就是 mid，继续向左压
+            right = mid - 1; // 继续向左找更靠前的边界
         } else {
-            left = mid + 1;  // mid 严格偏小，答案必在右侧
+            left = mid + 1;
         }
     }
     return left;
 }
-// 衍生用法：
-// 1. 第一个 >= x : lowerBound(nums, x)
-// 2. 第一个 >  x : lowerBound(nums, x + 1)
-// 3. 最后一个 <= x : lowerBound(nums, x + 1) - 1`,
+// 衍生：
+// 第一个 >= x : lowerBound(nums, x)
+// 第一个 >  x : lowerBound(nums, x + 1)
+// 最后一个 <= x : lowerBound(nums, x + 1) - 1`,
         },
       },
       {
         id: 't11-table',
         num: '02',
-        title: 'Hot 100 二分 6 题全览',
+        title: 'Hot 100 二分 6 题对照',
         block: {
           type: 'table',
           table: {
-            headers: ['题目', '二段性来源', '核心变换'],
+            headers: ['题目', '二段性来源', '做法'],
             rows: [
               {
                 cells: [
                   { text: '#35 搜索插入位置', bold: true },
-                  { text: '标准非递减数组' },
+                  { text: '标准有序数组' },
                   { text: '直接返回 lowerBound(nums, target)。' },
                 ],
               },
               {
                 cells: [
                   { text: '#74 搜索二维矩阵', bold: true },
-                  { text: '行首大于上行尾（整体拉直有序）' },
-                  { rich: ['区间 [0, m*n-1] 二分，坐标映射 ', { code: 'matrix[mid / n][mid % n]' }, '。'] },
+                  { text: '按行展开整体有序' },
+                  { rich: ['在 [0, m*n - 1] 上二分，下标映射到 ', { code: 'matrix[mid / n][mid % n]' }, '。'] },
                 ],
               },
               {
                 highlight: true,
                 cells: [
                   { rich: [{ problem: 34 }], bold: true },
-                  { text: '非递减重复元素区间' },
-                  { rich: ['左界 = ', { code: 'lowerBound(target)' }, '（验存在），右界 = ', { code: 'lowerBound(target + 1) - 1' }, '。'] },
+                  { text: '非递减重复区间' },
+                  { rich: ['左界 ', { code: 'lowerBound(target)' }, ' 验存在，右界 ', { code: 'lowerBound(target + 1) - 1' }, '。'] },
                 ],
               },
               {
                 cells: [
                   { text: '#33 搜索旋转排序数组', bold: true },
-                  { text: '中点切开必有一半完全升序' },
-                  { text: '先判断哪半边有序，再判断 target 是否落在该有序区间内，决定留哪半。' },
+                  { text: '中点切开必有一半有序' },
+                  { text: '先判断哪半有序（nums[left] <= nums[mid]），再看 target 是否在该有序段内。' },
                 ],
               },
               {
                 cells: [
                   { text: '#153 旋转数组最小值', bold: true },
-                  { text: '与右端点比大小呈二段性' },
-                  { text: 'nums[mid] > nums[right] 说明断点在右半（left = mid + 1），否则 right = mid。' },
+                  { text: '与右端点比较呈二段性' },
+                  { text: 'while (left < right)：nums[mid] > nums[right] 则 left = mid + 1，否则 right = mid。' },
                 ],
               },
               {
                 cells: [
                   { text: '#4 两正序数组中位数', bold: true },
-                  { text: '短数组分割线左大 <= 右小' },
-                  { text: '只在短数组二分切点 i，长数组切点 j = (m+n+1)/2 - i，边界用 ±INF 兜底。' },
+                  { text: '短数组切分线左大 <= 右小' },
+                  { text: '在较短数组上二分切点 i，长数组切点 j = (m+n+1)/2 - i，边界用 ±INF 兜底。' },
                 ],
               },
             ],
@@ -536,13 +528,13 @@ private int lowerBound(int[] nums, int value) {
       {
         id: 't11-pitfalls',
         num: '03',
-        title: '高频避坑与口诀',
+        title: '写代码注意',
         block: {
           type: 'checklist',
           rules: [
-            [{ strong: '查左界后必须验越界和相等：' }, { code: 'if (idx == nums.length || nums[idx] != target)' }, '，先判越界再取值防 ', { code: 'ArrayIndexOutOfBounds' }, '。'],
-            [{ strong: '#33 判断有序半边注意 <=：' }, { code: 'nums[left] <= nums[mid]' }, '（当区间只剩 2 个元素时 ', { code: 'left == mid' }, '，漏等号会误判左半无序！）。'],
-            [{ strong: '找边界别提前 return mid：' }, '普通查找遇到相等就返回，但 ', { term: 'lowerBound' }, ' 遇到相等必须继续 ', { code: 'right = mid - 1' }, ' 向左压缩。'],
+            [{ strong: '查左界后先判越界再取值：' }, { code: 'if (idx == nums.length || nums[idx] != target)' }, '，防数组越界。'],
+            [{ strong: '#33 判左半有序必须带等号 <=：' }, '只剩两个元素如 ', { code: '[3, 1]' }, ' 时 ', { code: 'mid == left' }, '，漏写 ', { code: '=' }, ' 会误判。'],
+            [{ strong: '分支里有 right = mid 时循环用 left < right：' }, '否则 ', { code: 'left == right' }, ' 时会死循环（如 #153）。'],
           ],
         },
       },
@@ -556,29 +548,25 @@ private int lowerBound(int[] nums, int value) {
     repProblemId: 739,
     badge: '专题 12 · 栈与单调栈',
     title: '栈与单调栈通用思维',
-    subtitle: 'LIFO 嵌套配对 · 辅助栈同步最值 · 单调栈存下标找左右首个更值',
+    subtitle: 'LIFO 处理嵌套 · 辅助栈同步最值 · 单调栈存下标找最近更值',
     intro: [
-      '栈的核心特质是',
-      { strong: '“最近还没处理完的，最先被处理（LIFO）”' },
-      '。在 Hot 100 中分化为两条清晰主线：',
-      { blue: '嵌套/状态暂存栈' },
-      '（括号、解码、最小栈）与 ',
-      { red: '单调栈' },
-      '（每日温度、柱状图最大矩形、接雨水）。',
+      'Hot 100 里的栈题分为两类：括号匹配、字符串解码、最小栈用普通 LIFO 暂存状态；每日温度和柱状图最大矩形用单调栈存下标。栈 API 详见 ',
+      { ds: 'stack-queue', label: '栈与队列专篇' },
+      '。',
     ],
     agenda: [
-      '普通栈 vs 单调栈的题眼信号',
-      '单调栈方向口诀：找更大用递减栈，找更小用递增栈',
-      '专题 12 全题型对照（5 题）与 Java ArrayDeque 规范',
+      '单调栈递增还是递减的判断方式',
+      '5 道栈题对照',
+      'ArrayDeque 写法与哨兵清空',
     ],
     sections: [
       {
         id: 't12-contrast',
         num: '01',
-        title: '单调栈方向一秒判断法',
+        title: '单调栈方向怎么定',
         block: {
           type: 'contrast',
-          lead: ['不要死背递增还是递减——只要想清“', { strong: '什么样的新元素来了，才算帮栈顶等到了答案' }, '”：'],
+          lead: ['看什么样的新元素能帮栈顶结算答案：'],
           columns: [
             {
               tag: '找右侧第一个更大',
@@ -586,7 +574,7 @@ private int lowerBound(int[] nums, int value) {
               accent: 'blue',
               highlight: 'nums[i] > nums[stack.peek()] → pop',
               sub: '代表：#739 每日温度、#42 接雨水',
-              note: ['只要比栈顶矮就继续入栈等待；一旦来个更高的，立刻循环把栈顶收割出栈。'],
+              note: ['遇到更高元素时循环弹栈并结算等待下标，其余情况压栈继续等。'],
             },
             {
               tag: '找左右第一个更小',
@@ -594,40 +582,40 @@ private int lowerBound(int[] nums, int value) {
               accent: 'red',
               highlight: 'heights[i] < heights[stack.peek()] → pop',
               sub: '代表：#84 柱状图中最大的矩形',
-              note: ['遇到矮柱子说明栈顶高柱子向右扩张到头了，出栈算面积（新栈顶就是左边界！）。'],
+              note: ['遇到更矮柱子时说明栈顶柱子向右扩展结束，弹栈算面积，新栈顶即为左边界。'],
             },
           ],
-          rule: ['单调栈铁律：', { strong: '容器一律用 Deque<Integer> stack = new ArrayDeque<>()，且几乎一律存下标！' }],
+          rule: ['单调栈容器统一用 ', { code: 'Deque<Integer> stack = new ArrayDeque<>()' }, '，存下标而不是存数值。'],
         },
       },
       {
         id: 't12-table',
         num: '02',
-        title: 'Hot 100 栈 5 题全览',
+        title: 'Hot 100 栈 5 题对照',
         block: {
           type: 'table',
           table: {
-            headers: ['题目', '栈类型', '核心动作'],
+            headers: ['题目', '栈用法', '要点'],
             rows: [
               {
                 cells: [
                   { text: '#20 有效的括号', bold: true },
                   { text: '匹配栈' },
-                  { text: '遇左括号压对应右括号，遇右括号检查栈非空且弹顶相等，结束须栈空。' },
+                  { text: '遇左括号压对应右括号，遇右括号检查栈非空且弹顶一致，最后栈要为空。' },
                 ],
               },
               {
                 cells: [
                   { text: '#155 最小栈', bold: true },
                   { text: '辅助同步栈' },
-                  { text: '辅栈与主栈同步 push(min(val, minTop))，出栈同弹，getMin O(1)。' },
+                  { text: '主栈存原值，辅助栈同步压入当前最小值，出栈一起弹。' },
                 ],
               },
               {
                 cells: [
                   { text: '#394 字符串解码', bold: true },
                   { text: '双栈存上下文' },
-                  { text: '遇 "[" 把当前倍数和前串压栈清零，遇 "]" 弹栈拼回。' },
+                  { text: '遇 "[" 压入倍数和前段字符串后重置，遇 "]" 弹栈拼接。' },
                 ],
               },
               {
@@ -635,14 +623,14 @@ private int lowerBound(int[] nums, int value) {
                 cells: [
                   { rich: [{ problem: 739 }], bold: true },
                   { text: '单调递减栈' },
-                  { rich: ['存下标，新温度高于栈顶则循环 ', { code: 'pop' }, ' 算 ', { code: 'i - prevIdx' }, '。'] },
+                  { rich: ['存下标，新温度严格大于栈顶时循环 ', { code: 'pop' }, ' 算 ', { code: 'i - prevIdx' }, '。'] },
                 ],
               },
               {
                 cells: [
                   { text: '#84 柱状图最大矩形', bold: true },
                   { text: '单调递增栈 + 哨兵' },
-                  { text: '数组首尾各补一个 0 哨兵，保证所有柱子必定出栈结算，宽 = i - stack.peek() - 1。' },
+                  { text: '首尾补 0 哨兵确保所有柱子出栈结算，宽度 = i - stack.peek() - 1。' },
                 ],
               },
             ],
@@ -652,13 +640,13 @@ private int lowerBound(int[] nums, int value) {
       {
         id: 't12-pitfalls',
         num: '03',
-        title: '高频避坑与口诀',
+        title: '写代码注意',
         block: {
           type: 'checklist',
           rules: [
-            [{ strong: '用 ArrayDeque 别用 Stack：' }, '栈操作统一用 ', { code: 'push / pop / peek / isEmpty' }, '，不要混用队列的 ', { code: 'offer / poll' }, '。'],
-            [{ strong: '#84 别忘收尾清空栈：' }, '首尾加 0 哨兵比在循环外补第二段 while 干净十倍，直接消除判空与越界。'],
-            [{ strong: '单调栈时间复杂度仍是 O(n)：' }, '虽然 for 里套 while，但每个下标至多入栈一次、出栈一次。'],
+            [{ strong: '用 ArrayDeque，不用 Stack：' }, '只用 ', { code: 'push / pop / peek' }, '，不混队列方法。'],
+            [{ strong: '#739 是严格大于 >：' }, '温度相等不算升温，不能加等号。'],
+            [{ strong: '#84 首尾补 0 省掉收尾循环：' }, '既保证了左边界判空，也逼迫末尾递增柱子全部出栈。'],
           ],
         },
       },

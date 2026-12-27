@@ -1,7 +1,9 @@
 import React from 'react';
 import { AlertCircle, ArrowRight, ChevronLeft, ChevronRight, Code2 } from 'lucide-react';
 import { PROBLEM_ENTRY_MAP, TOPIC_MAP } from '../data/catalog';
-import { GuideDocumentData, GuideTableBlock, RouteTarget } from '../types';
+import { ALL_DS_GUIDES } from '../data/ds';
+import { ALL_GLOBAL_GUIDES } from '../data/guides';
+import { GlobalGuideId, GuideDocumentData, GuideTableBlock, RouteTarget } from '../types';
 import { JavaCodeBlock } from './JavaCodeBlock';
 import { RichText } from './RichText';
 
@@ -76,8 +78,22 @@ const GuideDataTable: React.FC<{
 
 export const GuideDocument: React.FC<GuideDocumentProps> = ({ guide, onNavigate }) => {
   const repEntry = guide.repProblemId ? PROBLEM_ENTRY_MAP[guide.repProblemId] : undefined;
+
   const prevTopic = guide.topicId && guide.topicId > 1 ? TOPIC_MAP[guide.topicId - 1] : undefined;
   const nextTopic = guide.topicId && guide.topicId < 17 ? TOPIC_MAP[guide.topicId + 1] : undefined;
+
+  const dsIndex = guide.dsId ? ALL_DS_GUIDES.findIndex((d) => d.dsId === guide.dsId) : -1;
+  const prevDs = dsIndex > 0 ? ALL_DS_GUIDES[dsIndex - 1] : undefined;
+  const nextDs =
+    dsIndex >= 0 && dsIndex < ALL_DS_GUIDES.length - 1 ? ALL_DS_GUIDES[dsIndex + 1] : undefined;
+
+  const globalIndex =
+    !guide.topicId && !guide.dsId ? ALL_GLOBAL_GUIDES.findIndex((g) => g.key === guide.key) : -1;
+  const prevGlobal = globalIndex > 0 ? ALL_GLOBAL_GUIDES[globalIndex - 1] : undefined;
+  const nextGlobal =
+    globalIndex >= 0 && globalIndex < ALL_GLOBAL_GUIDES.length - 1
+      ? ALL_GLOBAL_GUIDES[globalIndex + 1]
+      : undefined;
 
   return (
     <article className="max-w-[780px] mx-auto px-5 sm:px-8 py-8 sm:py-11 space-y-10">
@@ -95,7 +111,7 @@ export const GuideDocument: React.FC<GuideDocumentProps> = ({ guide, onNavigate 
             >
               <Code2 className="w-3.5 h-3.5" />
               <span>
-                进入代表题：#{repEntry.id} {repEntry.title}
+                代表题：#{repEntry.id} {repEntry.title}
               </span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
@@ -114,7 +130,7 @@ export const GuideDocument: React.FC<GuideDocumentProps> = ({ guide, onNavigate 
         </p>
 
         <div className="rounded-xl bg-[var(--slide-subtle)] border border-[var(--border-color)] px-4 py-3.5 space-y-1.5">
-          <div className="text-xs font-bold text-[var(--text-muted)] tracking-wide">本页要点一览</div>
+          <div className="text-xs font-bold text-[var(--text-muted)] tracking-wide">本页内容</div>
           <ul className="space-y-1 text-xs sm:text-sm text-[var(--text-primary)] m-0 pl-0 list-none">
             {guide.agenda.map((line, i) => (
               <li key={i} className="flex items-start gap-2">
@@ -344,7 +360,7 @@ export const GuideDocument: React.FC<GuideDocumentProps> = ({ guide, onNavigate 
 
       {/* Footer Navigation */}
       <footer className="no-print pt-8 border-t border-[var(--border-color)] space-y-4">
-        {guide.topicId ? (
+        {guide.topicId && (
           <div className="flex flex-wrap items-center justify-between gap-3">
             {prevTopic ? (
               <button
@@ -378,45 +394,89 @@ export const GuideDocument: React.FC<GuideDocumentProps> = ({ guide, onNavigate 
                 onClick={() => onNavigate({ kind: 'guide', id: 'cross-topic' })}
                 className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[var(--accent-blue-border)] bg-[var(--accent-blue-soft)] text-xs sm:text-sm font-semibold text-[var(--accent-blue)] cursor-pointer"
               >
-                <span>跨专题通用思维总纲</span>
+                <span>跨专题通用思维</span>
                 <ChevronRight className="w-4 h-4" />
               </button>
             )}
           </div>
-        ) : (
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <button
-              type="button"
-              onClick={() =>
-                onNavigate({
-                  kind: 'guide',
-                  id: guide.key === 'cross-topic' ? 'java-handbook' : 'cross-topic',
-                })
-              }
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[var(--border-color)] bg-[var(--slide-bg)] text-xs sm:text-sm font-medium text-[var(--text-primary)] hover:border-[var(--accent-blue)] hover:text-[var(--accent-blue)] transition-colors cursor-pointer"
-            >
-              <span>
-                切换至：
-                {guide.key === 'cross-topic'
-                  ? 'Java 数据结构与避坑手册'
-                  : '跨专题通用思维总纲'}
-              </span>
-              <ChevronRight className="w-4 h-4" />
-            </button>
+        )}
 
-            <button
-              type="button"
-              onClick={() => onNavigate({ kind: 'problem', id: 49 })}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[var(--accent-blue-border)] bg-[var(--accent-blue-soft)] text-xs sm:text-sm font-semibold text-[var(--accent-blue)] cursor-pointer"
-            >
-              <span>开始刷第 1 题（#49 字母异位词分组）</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
+        {guide.dsId && (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            {prevDs ? (
+              <button
+                type="button"
+                onClick={() => onNavigate({ kind: 'ds', id: prevDs.dsId! })}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[var(--border-color)] bg-[var(--slide-bg)] text-xs sm:text-sm font-medium text-[var(--text-primary)] hover:border-[var(--accent-blue)] hover:text-[var(--accent-blue)] transition-colors cursor-pointer"
+              >
+                <ChevronLeft className="w-4 h-4" />
+                <span>{prevDs.title}</span>
+              </button>
+            ) : (
+              <span />
+            )}
+
+            {nextDs ? (
+              <button
+                type="button"
+                onClick={() => onNavigate({ kind: 'ds', id: nextDs.dsId! })}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[var(--border-color)] bg-[var(--slide-bg)] text-xs sm:text-sm font-medium text-[var(--text-primary)] hover:border-[var(--accent-blue)] hover:text-[var(--accent-blue)] transition-colors cursor-pointer"
+              >
+                <span>{nextDs.title}</span>
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => onNavigate({ kind: 'guide', id: 'coding-pitfalls' })}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[var(--accent-blue-border)] bg-[var(--accent-blue-soft)] text-xs sm:text-sm font-semibold text-[var(--accent-blue)] cursor-pointer"
+              >
+                <span>Java 写代码避坑手册</span>
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+        )}
+
+        {globalIndex >= 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            {prevGlobal ? (
+              <button
+                type="button"
+                onClick={() => onNavigate({ kind: 'guide', id: prevGlobal.key as GlobalGuideId })}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[var(--border-color)] bg-[var(--slide-bg)] text-xs sm:text-sm font-medium text-[var(--text-primary)] hover:border-[var(--accent-blue)] hover:text-[var(--accent-blue)] transition-colors cursor-pointer"
+              >
+                <ChevronLeft className="w-4 h-4" />
+                <span>{prevGlobal.title}</span>
+              </button>
+            ) : (
+              <span />
+            )}
+
+            {nextGlobal ? (
+              <button
+                type="button"
+                onClick={() => onNavigate({ kind: 'guide', id: nextGlobal.key as GlobalGuideId })}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[var(--border-color)] bg-[var(--slide-bg)] text-xs sm:text-sm font-medium text-[var(--text-primary)] hover:border-[var(--accent-blue)] hover:text-[var(--accent-blue)] transition-colors cursor-pointer"
+              >
+                <span>{nextGlobal.title}</span>
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => onNavigate({ kind: 'problem', id: 49 })}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[var(--accent-blue-border)] bg-[var(--accent-blue-soft)] text-xs sm:text-sm font-semibold text-[var(--accent-blue)] cursor-pointer"
+              >
+                <span>回到第 1 题（#49 字母异位词分组）</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            )}
           </div>
         )}
 
         <div className="text-xs text-[var(--text-muted)]">
-          LeetCode Hot 100 · 快速复习讲义 · 虚线术语支持悬停/点击秒查
+          LeetCode Hot 100 · 快速复习笔记 · 虚线术语支持悬停/点击速查
         </div>
       </footer>
     </article>

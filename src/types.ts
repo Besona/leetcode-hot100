@@ -1,11 +1,25 @@
 export type Difficulty = '简单' | '中等' | '困难';
 
-export type GlobalGuideId = 'cross-topic' | 'java-handbook';
+export type GlobalGuideId =
+  | 'cross-topic'
+  | 'coding-pitfalls'
+  | 'boundary-rules'
+  | 'init-sentinels'
+  | 'recursion-design';
+
+export type DsGuideId =
+  | 'array-string'
+  | 'map-set'
+  | 'stack-queue'
+  | 'heap'
+  | 'linked-list'
+  | 'tree-graph';
 
 export type RouteTarget =
   | { kind: 'problem'; id: number }
   | { kind: 'topic'; id: number }
-  | { kind: 'guide'; id: GlobalGuideId };
+  | { kind: 'guide'; id: GlobalGuideId }
+  | { kind: 'ds'; id: DsGuideId };
 
 export type RichTextPart =
   | string
@@ -16,7 +30,8 @@ export type RichTextPart =
   | { code: string }
   | { problem: number; label?: string }
   | { topic: number; label?: string }
-  | { guide: GlobalGuideId; label: string };
+  | { guide: GlobalGuideId; label: string }
+  | { ds: DsGuideId; label: string };
 
 export interface TopicMeta {
   id: number;
@@ -35,7 +50,6 @@ export interface ProblemEntry {
   topicId: number;
   difficulty: Difficulty;
   tags: string[];
-  mantra: string;
   ready: boolean;
 }
 
@@ -56,11 +70,10 @@ export interface ContrastColumn {
   note: RichTextPart[];
 }
 
-export interface ProblemPitfallItem {
-  label: string;
-  title: string;
+export interface DerivationNote {
+  label?: string;
   body: RichTextPart[];
-  warning?: RichTextPart[];
+  kind?: 'normal' | 'pitfall';
 }
 
 export interface ProblemHandout {
@@ -71,7 +84,6 @@ export interface ProblemHandout {
   difficulty: Difficulty;
   timeComplexity: string;
   spaceComplexity: string;
-  mantra: string;
   tags: string[];
   brief: {
     summary: RichTextPart[];
@@ -89,25 +101,22 @@ export interface ProblemHandout {
       sub: string;
       accent?: 'blue' | 'red';
     }[];
-    bullets: RichTextPart[][];
-  };
-  pitfalls: {
-    items: ProblemPitfallItem[];
+    notes: DerivationNote[];
     contrast?: {
       lead: RichTextPart[];
       columns: [ContrastColumn, ContrastColumn];
       rule: RichTextPart[];
     };
   };
-  dataStructures: {
-    lead?: RichTextPart[];
-    methods: ApiMethodRow[];
-    note?: RichTextPart[];
-  };
   code: {
     approach: string;
     java: string;
     complexityNote: RichTextPart[];
+  };
+  dataStructures: {
+    lead?: RichTextPart[];
+    relatedDs?: DsGuideId;
+    methods: ApiMethodRow[];
   };
 }
 
@@ -193,6 +202,7 @@ export interface GuideDocumentData {
   sections: GuideSection[];
   topicId?: number;
   repProblemId?: number;
+  dsId?: DsGuideId;
 }
 
 export interface OutlineItem {
