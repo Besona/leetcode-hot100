@@ -153,13 +153,18 @@ export const ProblemDocument: React.FC<ProblemDocumentProps> = ({
           <span>代码思路</span>
         </h2>
 
-        <div className="rounded-xl border border-[var(--border-color)] bg-[var(--slide-bg)] px-5 py-4 space-y-3.5 text-sm sm:text-[15px] text-[var(--text-secondary)] leading-[1.82]">
+        <ol className="rounded-xl border border-[var(--border-color)] bg-[var(--slide-bg)] px-5 py-4 space-y-3.5 text-sm sm:text-[15px] text-[var(--text-secondary)] leading-[1.82] m-0 list-none">
           {problem.walkthrough.map((para, idx) => (
-            <p key={idx} className="m-0">
-              <RichText parts={para} onNavigate={onNavigate} />
-            </p>
+            <li key={idx} className="flex items-start gap-2.5">
+              <span className="font-mono-code text-xs sm:text-sm font-bold text-[var(--accent-blue)] shrink-0 mt-0.5 select-none">
+                {idx + 1}.
+              </span>
+              <span>
+                <RichText parts={para} onNavigate={onNavigate} />
+              </span>
+            </li>
           ))}
-        </div>
+        </ol>
       </section>
 
       {/* 04. 数据结构 & API 速查 */}
