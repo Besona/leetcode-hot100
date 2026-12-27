@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { EyeOff, List, Moon, Sun } from 'lucide-react';
+import { List, Moon, Sun } from 'lucide-react';
 import { ORDERED_READY_IDS, PROBLEM_ENTRY_MAP, TOPIC_MAP } from './data/catalog';
 import { DS_GUIDE_MAP } from './data/ds';
 import { GLOBAL_GUIDE_MAP } from './data/guides';
@@ -10,21 +10,16 @@ import { PROBLEM_OUTLINE, ProblemDocument } from './components/ProblemDocument';
 import { CatalogViewMode, DrawerTab, StudyDrawer } from './components/StudyDrawer';
 import { DsGuideId, GlobalGuideId, OutlineItem, RouteTarget } from './types';
 
-const PREFS_KEY = 'hot100_review_prefs_v1';
+const PREFS_KEY = 'hot100_review_prefs_v2';
 
-interface Prefs {
-  darkMode: boolean;
-  selfTestMode: boolean;
-}
-
-function loadPrefs(): Prefs {
+function loadDarkMode(): boolean {
   try {
     const raw = localStorage.getItem(PREFS_KEY);
-    if (raw) return { darkMode: false, selfTestMode: false, ...JSON.parse(raw) };
+    if (raw) return Boolean(JSON.parse(raw).darkMode);
   } catch {
     // ignore
   }
-  return { darkMode: false, selfTestMode: false };
+  return false;
 }
 
 function parseHash(): RouteTarget {
@@ -65,7 +60,7 @@ function toHash(route: RouteTarget): string {
 
 export function App() {
   const [route, setRoute] = useState<RouteTarget>(parseHash);
-  const [prefs, setPrefs] = useState<Prefs>(loadPrefs);
+  const [darkMode, setDarkMode] = useState<boolean>(loadDarkMode);
   const [drawer, setDrawer] = useState<{
     open: boolean;
     tab: DrawerTab;
@@ -77,13 +72,13 @@ export function App() {
   });
 
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', prefs.darkMode);
+    document.documentElement.classList.toggle('dark', darkMode);
     try {
-      localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+      localStorage.setItem(PREFS_KEY, JSON.stringify({ darkMode }));
     } catch {
       // ignore
     }
-  }, [prefs]);
+  }, [darkMode]);
 
   useEffect(() => {
     const onHashChange = () => setRoute(parseHash());
@@ -144,7 +139,7 @@ export function App() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      {/* Minimal Header: 目录 + 标题 | 自测 + 暗黑 */}
+      {/* Ultra-minimal Header: 目录 + 标题 | 浅色/暗黑 */}
       <header className="no-print sticky top-0 z-30 bg-[var(--desk-bg)]/90 backdrop-blur-md border-b border-[var(--border-color)]">
         <div className="max-w-[780px] mx-auto px-5 sm:px-8 h-13 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
@@ -161,31 +156,15 @@ export function App() {
             </span>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => setPrefs((p) => ({ ...p, selfTestMode: !p.selfTestMode }))}
-              title="开启后单题页自动遮挡思路推导与 Java 代码，保留题面与 API 速查"
-              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${
-                prefs.selfTestMode
-                  ? 'bg-[var(--accent-blue-soft)] border-[var(--accent-blue-border)] text-[var(--accent-blue)]'
-                  : 'bg-[var(--slide-bg)] border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-              }`}
-            >
-              <EyeOff className="w-3.5 h-3.5" />
-              <span>自测</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setPrefs((p) => ({ ...p, darkMode: !p.darkMode }))}
-              aria-label="切换浅色/暗黑模式"
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[var(--border-color)] bg-[var(--slide-bg)] text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-blue)] hover:text-[var(--accent-blue)] transition-colors cursor-pointer"
-            >
-              {prefs.darkMode ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
-              <span>{prefs.darkMode ? '浅色' : '暗黑'}</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setDarkMode((v) => !v)}
+            aria-label="切换浅色/暗黑模式"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[var(--border-color)] bg-[var(--slide-bg)] text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-blue)] hover:text-[var(--accent-blue)] transition-colors cursor-pointer shrink-0"
+          >
+            {darkMode ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+            <span>{darkMode ? '浅色' : '暗黑'}</span>
+          </button>
         </div>
       </header>
 
@@ -194,7 +173,6 @@ export function App() {
         {currentProblem ? (
           <ProblemDocument
             problem={currentProblem}
-            selfTestMode={prefs.selfTestMode}
             onNavigate={navigate}
             prevProblem={prevProblem}
             nextProblem={nextProblem}

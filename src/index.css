@@ -156,12 +156,6 @@
     display: none !important;
   }
 
-  .print-reveal {
-    display: block !important;
-    filter: none !important;
-    opacity: 1 !important;
-  }
-
   section,
   pre,
   table {

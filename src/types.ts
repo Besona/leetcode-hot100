@@ -70,12 +70,6 @@ export interface ContrastColumn {
   note: RichTextPart[];
 }
 
-export interface DerivationNote {
-  label?: string;
-  body: RichTextPart[];
-  kind?: 'normal' | 'pitfall';
-}
-
 export interface ProblemHandout {
   id: number;
   topicId: number;
@@ -94,25 +88,12 @@ export interface ProblemHandout {
     };
     constraints: string[];
   };
-  derivation: {
-    steps: {
-      label: string;
-      title: string;
-      sub: string;
-      accent?: 'blue' | 'red';
-    }[];
-    notes: DerivationNote[];
-    contrast?: {
-      lead: RichTextPart[];
-      columns: [ContrastColumn, ContrastColumn];
-      rule: RichTextPart[];
-    };
-  };
   code: {
     approach: string;
     java: string;
     complexityNote: RichTextPart[];
   };
+  walkthrough: RichTextPart[][];
   dataStructures: {
     lead?: RichTextPart[];
     relatedDs?: DsGuideId;

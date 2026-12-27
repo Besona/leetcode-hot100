@@ -24,30 +24,6 @@ export const PROBLEMS_PART_1: ProblemHandout[] = [
       },
       constraints: ['1 ≤ strs.length ≤ 10⁴', '仅含小写英文字母', '返回顺序任意'],
     },
-    derivation: {
-      steps: [
-        { label: '痛点', title: '分组缺少统一标识', sub: '两两比较是 O(n²k)' },
-        { label: '转换', title: '字符排序消除顺序', sub: '异位词排序后结果相同', accent: 'blue' },
-        { label: '存储', title: 'HashMap 按 Key 聚合', sub: 'Key=排序串，Val=原串列表', accent: 'blue' },
-        { label: '返回', title: '收集所有分组', sub: 'new ArrayList<>(map.values())' },
-      ],
-      notes: [
-        {
-          label: '核心思路',
-          body: ['分组题的关键是给等价元素构造同一个 Key。把每个字符串转成 ', { code: 'char[]' }, ' 排序再拼回 ', { code: 'String' }, '，字母异位词就会落到同一个 Key 下。'],
-        },
-        {
-          label: '易错',
-          kind: 'pitfall',
-          body: ['Java 的 ', { code: 'String' }, ' 不可变，必须 ', { code: 's.toCharArray()' }, ' → ', { code: 'Arrays.sort(chars)' }, ' → ', { code: 'new String(chars)' }, '。', { red: '不要写 chars.toString()' }, '，数组直接转字符串返回的是内存地址。'],
-        },
-        {
-          label: '易错',
-          kind: 'pitfall',
-          body: [{ code: 'map.values()' }, ' 返回的是 ', { code: 'Collection' }, ' 视图，返回值需要包一层 ', { code: 'new ArrayList<>(map.values())' }, '。'],
-        },
-      ],
-    },
     code: {
       approach: 'HashMap + 排序字符串作 Key',
       java: `import java.util.*;
@@ -57,13 +33,16 @@ class Solution {
         Map<String, List<String>> map = new HashMap<>();
 
         for (String s : strs) {
+            // 1. 排序生成统一 Key
             char[] chars = s.toCharArray();
             Arrays.sort(chars);
-            String key = new String(chars); // 不能写 chars.toString()
+            String key = new String(chars);
 
+            // 2. 按 Key 归组
             map.computeIfAbsent(key, k -> new ArrayList<>()).add(s);
         }
 
+        // 3. 取出所有分组
         return new ArrayList<>(map.values());
     }
 }`,
@@ -75,6 +54,39 @@ class Solution {
         '。',
       ],
     },
+    walkthrough: [
+      [
+        '分组题需要先给同一类元素找一个统一标识，再用 ',
+        { code: 'HashMap<String, List<String>>' },
+        ' 按标识把原字符串收拢到一起。字母异位词字符组成相同、顺序不同，所以第 1 块先把每个串拆成 ',
+        { code: 'char[]' },
+        ' 排序再拼回字符串，让互为异位词的单词产出同一个 ',
+        { code: 'key' },
+        '。',
+      ],
+      [
+        '第 1 块里有个 Java 常见坑：',
+        { red: '拼回字符串必须用 new String(chars)，不能写 chars.toString()' },
+        '，数组直接调用 ',
+        { code: 'toString()' },
+        ' 返回的是对象地址，会导致所有异位词的 Key 都不一样。',
+      ],
+      [
+        '第 2 块用 ',
+        { term: 'computeIfAbsent' },
+        ' 把“查 Key、不存在就建空 List、取出列表”合成一行，后面直接 ',
+        { code: '.add(s)' },
+        '。第 3 块收尾时，因为 ',
+        { code: 'map.values()' },
+        ' 返回的是 ',
+        { code: 'Collection' },
+        ' 而不是 ',
+        { code: 'List' },
+        '，别忘了外面包一层 ',
+        { code: 'new ArrayList<>(...)' },
+        '。',
+      ],
+    ],
     dataStructures: {
       relatedDs: 'map-set',
       methods: [
@@ -83,21 +95,21 @@ class Solution {
           structure: 'HashMap',
           action: '无则建表并写入，有则直接返回',
           complexity: 'O(1)',
-          tip: [{ term: 'computeIfAbsent' }, ' 把查询、建列表、取值压成一行，后面直接接 ', { code: '.add(s)' }, '。'],
+          tip: ['后面可直接链式 ', { code: '.add(s)' }, '。'],
         },
         {
           method: 'new ArrayList<>(map.values())',
           structure: 'HashMap',
           action: '提取所有分组列表',
           complexity: 'O(n)',
-          tip: ['将 ', { code: 'Collection<List<String>>' }, ' 转为 ', { code: 'List<List<String>>' }, '。'],
+          tip: ['把 ', { code: 'Collection<List<String>>' }, ' 转成题目要求的 ', { code: 'List<List<String>>' }, '。'],
         },
         {
           method: 's.toCharArray() / Arrays.sort(chars) / new String(chars)',
           structure: 'String & Arrays',
           action: '字符串按字典序重排',
           complexity: 'O(k log k)',
-          tip: ['对 ', { code: 'char[]' }, ' 按 ASCII 原地升序排序，再构造回字符串作 Key。'],
+          tip: ['String 不可变，必须先转 ', { code: 'char[]' }, ' 才能排序。'],
         },
       ],
     },
@@ -117,9 +129,7 @@ class Solution {
       summary: [
         '给定整数数组 ',
         { code: 'nums' },
-        '，返回所有下标互不相同、三数之和等于 0 且',
-        { red: '不重复' },
-        '的三元组。',
+        '，返回所有下标互不相同、三数之和等于 0 且不重复的三元组。',
       ],
       example: {
         input: 'nums = [-1, 0, 1, 2, -1, -4]',
@@ -128,49 +138,28 @@ class Solution {
       },
       constraints: ['3 ≤ n ≤ 3000', '不能含重复三元组', '顺序任意'],
     },
-    derivation: {
-      steps: [
-        { label: '降维', title: '固定 nums[i]', sub: '转化成找两数和 = -nums[i]' },
-        { label: '排序', title: 'Arrays.sort(nums)', sub: '解锁双指针单调性 + 相邻去重', accent: 'blue' },
-        { label: '查找', title: '对撞双指针', sub: '和偏小移 left，偏大移 right', accent: 'blue' },
-        { label: '去重', title: '三处跳过同值', sub: '固定数 i + 命中后 left / right', accent: 'red' },
-      ],
-      notes: [
-        {
-          label: '核心思路',
-          body: ['先排序再固定 ', { code: 'nums[i]' }, '，内层在 ', { code: '[i + 1, n - 1]' }, ' 上用 ', { term: '对撞双指针' }, ' 找两数之和；外层只循环到 ', { code: 'n - 3' }, '，若 ', { code: 'nums[i] > 0' }, ' 直接 ', { code: 'break' }, '。'],
-        },
-        {
-          label: '易错',
-          kind: 'pitfall',
-          body: [{ red: '未命中分支（sum < 0 / sum > 0）里不要写去重' }, '。去重是为了不重复录同一组解，但解本身可以含相同数字（反例：', { code: '[0, 0, 0]' }, '、', { code: '[-2, 1, 1]' }, '），在没命中前跳过会漏答案。'],
-        },
-        {
-          label: '易错',
-          kind: 'pitfall',
-          body: ['固定数去重比的是前一个数 ', { code: 'nums[i] == nums[i - 1]' }, '，不能比 ', { code: 'nums[i + 1]' }, '（否则会漏掉 ', { code: '[-1, -1, 2]' }, '）；内层循环条件是 ', { code: 'left < right' }, ' 不加等号。'],
-        },
-      ],
-    },
     code: {
       approach: '排序 + 对撞双指针 + 三处去重',
       java: `import java.util.*;
 
 class Solution {
     public List<List<Integer>> threeSum(int[] nums) {
+        // 1. 排序
         Arrays.sort(nums);
         List<List<Integer>> ans = new ArrayList<>();
 
         for (int i = 0; i < nums.length - 2; i++) {
-            if (nums[i] > 0) break;                         // 最小数已大于 0，后面无解
-            if (i > 0 && nums[i] == nums[i - 1]) continue;  // 去重 1：跳过相同固定数
+            // 2. 剪枝与固定数去重
+            if (nums[i] > 0) break;
+            if (i > 0 && nums[i] == nums[i - 1]) continue;
 
+            // 3. 对撞双指针查找两数之和
             int left = i + 1, right = nums.length - 1;
             while (left < right) {
                 int sum = nums[i] + nums[left] + nums[right];
                 if (sum == 0) {
                     ans.add(Arrays.asList(nums[i], nums[left], nums[right]));
-                    // 去重 2、3：只在命中答案后跳过相邻相同值
+                    // 4. 命中后再给左右指针去重
                     while (left < right && nums[left] == nums[left + 1]) left++;
                     while (left < right && nums[right] == nums[right - 1]) right--;
                     left++;
@@ -190,9 +179,56 @@ class Solution {
         { strong: 'O(n²)' },
         '（排序 O(n log n) + 外层 O(n) × 双指针 O(n)）；不计返回结果时额外空间 ',
         { strong: 'O(log n)' },
-        '（排序栈）。',
+        '。',
       ],
     },
+    walkthrough: [
+      [
+        '三层暴力循环是 O(n³)，为了降维，外层先固定第一个数 ',
+        { code: 'nums[i]' },
+        '，问题就变成在右侧找两个数相加等于 ',
+        { code: '-nums[i]' },
+        '。第 1 块先做 ',
+        { code: 'Arrays.sort(nums)' },
+        ' 是一举两得：既能让第 3 块的 ',
+        { term: '对撞双指针' },
+        ' 按和偏大偏小决定动哪边，又把相同元素聚到相邻位置，方便去重。',
+      ],
+      [
+        '外层循环只跑到 ',
+        { code: 'nums.length - 2' },
+        '，因为后面要给 ',
+        { code: 'left' },
+        ' 和 ',
+        { code: 'right' },
+        ' 留出两个位置。第 2 块的两个判断分别是剪枝（最小数都大于 0 就不可能凑出 0）和固定数去重；注意这里比的是 ',
+        { red: 'nums[i] == nums[i - 1]' },
+        ' 而不是 ',
+        { code: 'nums[i + 1]' },
+        '，和后面比会把 ',
+        { code: '[-1, -1, 2]' },
+        ' 里的第一个 ',
+        { code: '-1' },
+        ' 提前跳过。',
+      ],
+      [
+        '第 3 块内层用 ',
+        { code: 'while (left < right)' },
+        ' 不加等号，因为不能把同一个位置选两次。第 4 块两段 ',
+        { code: 'while' },
+        ' 用来跳过相邻重复值，跳完别忘了再把 ',
+        { code: 'left++' },
+        ' 和 ',
+        { code: 'right--' },
+        ' 各往前推一格。尤其要注意：',
+        { red: '去重只能写在 sum == 0 命中后，不要写进 sum < 0 或 sum > 0 分支' },
+        '，否则像 ',
+        { code: '[0, 0, 0]' },
+        '、',
+        { code: '[-2, 1, 1]' },
+        ' 这种答案本身包含相同数的组合会被跳过。',
+      ],
+    ],
     dataStructures: {
       relatedDs: 'array-string',
       methods: [
@@ -201,14 +237,14 @@ class Solution {
           structure: 'Arrays',
           action: '原数组升序排序',
           complexity: 'O(n log n)',
-          tip: ['对基本类型 ', { code: 'int[]' }, ' 原地排序，额外栈空间 O(log n)。'],
+          tip: ['对 ', { code: 'int[]' }, ' 原地排序，额外递归栈空间 O(log n)。'],
         },
         {
           method: 'Arrays.asList(a, b, c)',
           structure: 'Arrays',
           action: '构造三元组 List',
           complexity: 'O(1)',
-          tip: ['返回定长 List 直接放进结果集；不支持后续再 ', { code: 'add / remove' }, '。'],
+          tip: ['返回定长列表直接放进结果集；不支持后续 ', { code: 'add / remove' }, '。'],
         },
       ],
     },
@@ -237,30 +273,6 @@ class Solution {
       },
       constraints: ['0 ≤ s.length ≤ 5×10⁴', '含字母、数字、符号和空格'],
     },
-    derivation: {
-      steps: [
-        { label: '题眼', title: '最长 + 连续子串', sub: '优先用滑动窗口' },
-        { label: '判重', title: 'HashSet 存窗口字符', sub: 'O(1) 判重与增删', accent: 'blue' },
-        { label: '缩窗', title: '遇重 while 左缩', sub: '左指针单调不回退', accent: 'red' },
-        { label: '更新', title: '记录窗口长度', sub: 'right - left + 1' },
-      ],
-      notes: [
-        {
-          label: '核心思路',
-          body: ['右指针 ', { code: 'right' }, ' 逐个扩大窗口，遇到 ', { term: 'HashSet' }, ' 里已有的字符就从左侧删字符并右移 ', { code: 'left' }, '。两根指针都只向右走，总步数不超过 2n，时间 O(n)。'],
-        },
-        {
-          label: '易错',
-          kind: 'pitfall',
-          body: ['缩窗必须用 ', { red: 'while' }, ' 不能用 ', { code: 'if' }, '（反例：', { code: '"abba"' }, ' 遇到第二个 b 时要连续删掉 a 和第一个 b）。'],
-        },
-        {
-          label: '边界',
-          kind: 'pitfall',
-          body: ['右指针上界是 ', { code: 'right < s.length()' }, '（不能写成 ', { code: 'length - 1' }, '，否则单字符 ', { code: '"a"' }, ' 直接返回 0）；字符含空格和符号，用 ', { code: 'HashSet' }, ' 或 ', { code: 'int[128]' }, '，不要写死 ', { code: 'int[26]' }, '。'],
-        },
-      ],
-    },
     code: {
       approach: '变长滑动窗口 + HashSet',
       java: `import java.util.*;
@@ -270,12 +282,16 @@ class Solution {
         Set<Character> window = new HashSet<>();
         int left = 0, maxLen = 0;
 
-        for (int right = 0; right < s.length(); right++) { // 注意是 < s.length()
+        for (int right = 0; right < s.length(); right++) {
             char c = s.charAt(right);
+
+            // 1. 遇到重复，持续左缩窗口
             while (window.contains(c)) {
                 window.remove(s.charAt(left));
                 left++;
             }
+
+            // 2. 当前字符入窗并更新最大长度
             window.add(c);
             maxLen = Math.max(maxLen, right - left + 1);
         }
@@ -287,25 +303,70 @@ class Solution {
         { strong: 'O(n)' },
         '（每个字符进出 Set 各至多一次）；空间 ',
         { strong: 'O(min(n, |Σ|))' },
-        '（|Σ| 为字符集大小）。',
+        '。',
       ],
     },
+    walkthrough: [
+      [
+        '题目找的是连续子串，所以用 ',
+        { code: '[left, right]' },
+        ' 维护当前无重复的窗口，用 ',
+        { term: 'HashSet' },
+        ' 存窗口里的字符以便 O(1) 判重。因为 ',
+        { code: 'left' },
+        ' 只会向右移、永不回退，两根指针各最多走 n 步，整体是 O(n)。',
+      ],
+      [
+        '循环里第 1 块 ',
+        { code: 'while' },
+        ' 处理冲突：只要当前字符 ',
+        { code: 'c' },
+        ' 还在窗口里，就把最左端的字符移出集合并把 ',
+        { code: 'left' },
+        ' 右移。',
+        { red: '这里必须写 while 不能写 if' },
+        '，比如 ',
+        { code: '"abba"' },
+        ' 走到第二个 ',
+        { code: 'b' },
+        ' 时，需要连续移出 ',
+        { code: 'a' },
+        ' 和第一个 ',
+        { code: 'b' },
+        ' 才能消除重复。',
+      ],
+      [
+        '第 2 块把 ',
+        { code: 'c' },
+        ' 放进窗口并按闭区间长度 ',
+        { code: 'right - left + 1' },
+        ' 更新答案。外层循环边界容易手滑：',
+        { red: '是 right < s.length()，不要写成 length - 1' },
+        '（单字符 ',
+        { code: '"a"' },
+        ' 会直接返回 0）。另外输入可能带空格和符号，用 ',
+        { code: 'HashSet' },
+        ' 最省心，不要写死 ',
+        { code: 'int[26]' },
+        '。',
+      ],
+    ],
     dataStructures: {
       relatedDs: 'map-set',
       methods: [
         {
-          method: 'set.contains(c) / set.add(c) / set.remove(c)',
+          method: 'window.contains(c) / add(c) / remove(c)',
           structure: 'HashSet',
           action: '判重 / 入窗 / 出窗',
           complexity: 'O(1)',
-          tip: ['只需维护字符在不在窗口里时用 ', { code: 'HashSet' }, ' 最干净。'],
+          tip: ['只需要判断字符是否在窗口内时，直接用 HashSet。'],
         },
         {
           method: 's.charAt(index)',
           structure: 'String',
           action: '按下标取字符',
           complexity: 'O(1)',
-          tip: ['Java 字符串按索引取值用 ', { code: 'charAt(i)' }, '，不能写 ', { code: 's[i]' }, '。'],
+          tip: ['Java 字符串按索引取值用 ', { code: 'charAt(i)' }, '，不能用 ', { code: 's[i]' }, '。'],
         },
       ],
     },
@@ -336,55 +397,31 @@ class Solution {
       },
       constraints: ['1 ≤ n ≤ 10⁵（暴力 O(nk) 超时）', '1 ≤ k ≤ n'],
     },
-    derivation: {
-      steps: [
-        { label: '痛点', title: '最大值会滑出窗口', sub: '单变量失效，重扫窗口 O(nk)' },
-        { label: '结构', title: '单调递减双端队列', sub: '队首始终是当前窗口最大值', accent: 'blue' },
-        { label: '存什么', title: '队列里存下标', sub: '既能查值又能判断是否过期', accent: 'red' },
-        { label: '动作', title: '左踢过期 → 右踢弱者', sub: '窗口满 k 时记队首值' },
-      ],
-      notes: [
-        {
-          label: '核心思路',
-          body: ['新元素入队尾前，把队尾所有 ', { code: '<= nums[i]' }, ' 的下标全部弹掉：这些旧元素既不比当前大、又比当前更早滑出窗口，后面不可能再当最大值。这样队首永远是当前窗口最大，整体 O(n)。'],
-        },
-        {
-          label: '易错',
-          kind: 'pitfall',
-          body: ['必须存', { red: '下标' }, '不能存数值：既要用 ', { code: 'nums[idx]' }, ' 比大小，又要用 ', { code: 'deque.peekFirst() < i - k + 1' }, ' 判断队首是否滑出窗口（只存数值遇到重复值分不清该不该踢）。'],
-        },
-        {
-          label: '边界',
-          kind: 'pitfall',
-          body: ['队尾淘汰条件带等号 ', { code: '<=' }, '（旧的相等元素更早过期，留新的）；窗口凑满判断是 ', { code: 'i + 1 >= k' }, '；需要两端出队所以用 ', { term: 'ArrayDeque' }, ' 而不是普通队列。'],
-        },
-      ],
-    },
     code: {
       approach: '单调递减双端队列（ArrayDeque 存下标）',
       java: `import java.util.*;
 
 class Solution {
     public int[] maxSlidingWindow(int[] nums, int k) {
-        Deque<Integer> deque = new ArrayDeque<>(); // 存下标，对应值从队首到队尾递减
+        Deque<Integer> deque = new ArrayDeque<>();
         int n = nums.length;
         int[] res = new int[n - k + 1];
 
         for (int i = 0; i < n; i++) {
-            // 1. 队首下标超出当前窗口左边界 [i - k + 1, i]，从队首弹出
+            // 1. 队首过期出队
             if (!deque.isEmpty() && deque.peekFirst() < i - k + 1) {
                 deque.pollFirst();
             }
 
-            // 2. 从队尾弹出所有 <= 当前值的旧下标
+            // 2. 维护队尾递减
             while (!deque.isEmpty() && nums[deque.peekLast()] <= nums[i]) {
                 deque.pollLast();
             }
 
-            // 3. 当前下标从队尾入队
+            // 3. 当前下标入队
             deque.offerLast(i);
 
-            // 4. 窗口满 k 个后记录队首最大值
+            // 4. 窗口凑满 k 个后记录队首最大值
             if (i + 1 >= k) {
                 res[i - k + 1] = nums[deque.peekFirst()];
             }
@@ -400,9 +437,52 @@ class Solution {
         '（不计输出数组）。',
       ],
     },
+    walkthrough: [
+      [
+        '这题用 ',
+        { term: 'ArrayDeque' },
+        ' 维护一个单调递减队列，只存',
+        { red: '下标' },
+        '不存数值：下标既能用 ',
+        { code: 'nums[idx]' },
+        ' 比大小，又能直接判断队首是否已经滑出窗口（如果只存数值，窗口里出现重复最大值时分不清该不该踢）。因为需要队首出队、队尾既出又进，所以必须用双端队列。',
+      ],
+      [
+        '循环里第 1 块 ',
+        { code: 'if' },
+        ' 负责清理滑出窗口左边界的旧最大值。当前窗口是闭区间 ',
+        { code: '[i - k + 1, i]' },
+        '，队首下标只要 ',
+        { code: '< i - k + 1' },
+        '（等价于 ',
+        { code: '<= i - k' },
+        '）就已经过期，用 ',
+        { code: 'pollFirst()' },
+        ' 踢掉。',
+      ],
+      [
+        '第 2 块 ',
+        { code: 'while' },
+        ' 在新下标进来前，把队尾所有 ',
+        { red: '<= nums[i]' },
+        ' 的旧下标全弹出：这些元素既不比当前大，又比当前更早滑出窗口，后面永远不可能当最大值。注意这里要带等号 ',
+        { code: '<=' },
+        '，相等的旧下标更早过期，留着没意义。',
+      ],
+      [
+        '第 3 块把 ',
+        { code: 'i' },
+        ' 从队尾放进去，此时队首一定就是当前窗口的最大值。第 4 块的 ',
+        { red: 'if (i + 1 >= k)' },
+        ' 别漏掉：前 ',
+        { code: 'k - 1' },
+        ' 步窗口还没凑齐，不能急着写结果；写入位置是 ',
+        { code: 'res[i - k + 1]' },
+        '。',
+      ],
+    ],
     dataStructures: {
       relatedDs: 'stack-queue',
-      lead: ['本题用到 ', { term: 'ArrayDeque' }, ' 的双端操作套装：'],
       methods: [
         {
           method: 'Deque<Integer> deque = new ArrayDeque<>()',
@@ -416,21 +496,21 @@ class Solution {
           structure: 'ArrayDeque（队首）',
           action: '查看 / 淘汰过期最大值下标',
           complexity: 'O(1)',
-          tip: ['过期条件为 ', { code: 'deque.peekFirst() < i - k + 1' }, '（即 ', { code: '<= i - k' }, '）。'],
+          tip: ['过期条件为 ', { code: 'peekFirst() < i - k + 1' }, '。'],
         },
         {
           method: 'deque.peekLast() / deque.pollLast()',
           structure: 'ArrayDeque（队尾）',
           action: '淘汰队尾更小或相等的旧下标',
           complexity: 'O(1)',
-          tip: ['用 ', { code: 'while' }, ' 循环弹出直到队空或队尾严格大于 ', { code: 'nums[i]' }, '。'],
+          tip: ['配合 ', { code: 'while' }, ' 维持队列对应值严格递减。'],
         },
         {
           method: 'deque.offerLast(i)',
           structure: 'ArrayDeque（队尾）',
           action: '当前下标入队尾',
           complexity: 'O(1)',
-          tip: ['统一用带 First/Last 后缀的方法，避免和栈方法混用。'],
+          tip: ['统一用 First/Last 后缀方法，不要和栈方法混写。'],
         },
       ],
     },
@@ -459,53 +539,32 @@ class Solution {
       },
       constraints: ['1 ≤ n ≤ 10⁴', '输入区间无序', '[1,4] 和 [4,5] 算重叠'],
     },
-    derivation: {
-      steps: [
-        { label: '排序', title: '按左端点升序', sub: '重叠区间会排到相邻位置', accent: 'blue' },
-        { label: '暂存', title: '维护 [start, end]', sub: '记录当前正在合并的区间' },
-        { label: '判断', title: 'curStart <= end?', sub: '重叠扩右端，断开结算', accent: 'blue' },
-        { label: '收尾', title: '循环后补录最后一段', sub: 'mergeList.add', accent: 'red' },
-      ],
-      notes: [
-        {
-          label: '核心思路',
-          body: ['按左端点排序后只需盯住当前暂存的 ', { code: '[start, end]' }, '：下一个区间左端点 ', { code: '<= end' }, ' 就更新 ', { code: 'end = Math.max(end, curEnd)' }, '，否则把上一段写入结果并开启新区间。'],
-        },
-        {
-          label: '易错',
-          kind: 'pitfall',
-          body: ['循环里只在遇到断开区间时才结算上一段，所以', { red: '循环结束后手里一定还剩最后一段没写入' }, '，必须补一句 ', { code: 'mergeList.add(new int[]{start, end})' }, '。'],
-        },
-        {
-          label: '边界',
-          kind: 'pitfall',
-          body: ['判断重叠带等号 ', { code: '<=' }, '；合并时右端取 ', { code: 'Math.max' }, ' 防止出现前区间完全包含后区间（如 ', { code: '[1,10]' }, ' 和 ', { code: '[2,5]' }, '）时把右端改小。'],
-        },
-      ],
-    },
     code: {
       approach: '左端点排序 + 双变量暂存',
       java: `import java.util.*;
 
 class Solution {
     public int[][] merge(int[][] intervals) {
+        // 1. 按左端点升序排序
         Arrays.sort(intervals, (a, b) -> Integer.compare(a[0], b[0]));
 
         List<int[]> mergeList = new ArrayList<>();
         int start = intervals[0][0];
         int end = intervals[0][1];
 
+        // 2. 逐个判断是否与当前暂存区间重叠
         for (int i = 1; i < intervals.length; i++) {
             if (intervals[i][0] <= end) {
-                end = Math.max(end, intervals[i][1]); // 重叠：右端取较大值
+                end = Math.max(end, intervals[i][1]);
             } else {
-                mergeList.add(new int[]{start, end}); // 断开：结算上一段
+                mergeList.add(new int[]{start, end});
                 start = intervals[i][0];
                 end = intervals[i][1];
             }
         }
 
-        mergeList.add(new int[]{start, end}); // 补录最后一段
+        // 3. 补录最后一段并转为二维数组
+        mergeList.add(new int[]{start, end});
         return mergeList.toArray(new int[mergeList.size()][]);
     }
 }`,
@@ -517,6 +576,45 @@ class Solution {
         '。',
       ],
     },
+    walkthrough: [
+      [
+        '输入区间是乱序的，第 1 块先按左端点升序排序，排序后可能重叠的区间一定会排到一起。比较器习惯写 ',
+        { term: '比较器防溢出' },
+        ' ',
+        { code: 'Integer.compare(a[0], b[0])' },
+        '，比直接相减更稳妥。',
+      ],
+      [
+        '接着用 ',
+        { code: 'start' },
+        ' 和 ',
+        { code: 'end' },
+        ' 暂存当前正在合并的区间，初值取第 0 个区间，循环从 ',
+        { code: 'i = 1' },
+        ' 开始。第 2 块里的判断条件要带等号 ',
+        { red: 'intervals[i][0] <= end' },
+        '，因为像 ',
+        { code: '[1, 4]' },
+        ' 和 ',
+        { code: '[4, 5]' },
+        ' 端点相接也算重叠。重叠时更新右端点必须用 ',
+        { code: 'Math.max(end, intervals[i][1])' },
+        '，不能直接赋值，防止前一段完全包住后一段（如 ',
+        { code: '[1, 10]' },
+        ' 遇上 ',
+        { code: '[2, 5]' },
+        '）时把右端改小。',
+      ],
+      [
+        '最容易漏掉的是第 3 块的 ',
+        { red: 'mergeList.add(new int[]{start, end})' },
+        '：循环里只在遇到断开区间时才把上一段存进列表，所以退出循环时手里一定还攥着最后一段没入列，必须补这一句。最后通过 ',
+        { term: 'toArray转换' },
+        ' 把动态列表转回 ',
+        { code: 'int[][]' },
+        '。',
+      ],
+    ],
     dataStructures: {
       relatedDs: 'array-string',
       methods: [
@@ -525,14 +623,14 @@ class Solution {
           structure: 'Arrays',
           action: '二维数组按左端点升序',
           complexity: 'O(n log n)',
-          tip: ['用 ', { term: '比较器防溢出' }, '，不要直接写 ', { code: 'a[0] - b[0]' }, '。'],
+          tip: ['int[][] 本质是对象数组，支持传入 Lambda 比较器。'],
         },
         {
           method: 'mergeList.toArray(new int[mergeList.size()][])',
           structure: 'List → Array',
           action: 'List<int[]> 转 int[][]',
           complexity: 'O(n)',
-          tip: [{ term: 'toArray转换' }, '：结果条数事先未知时的标准收尾写法。'],
+          tip: ['结果条数未知时，先用 ', { code: 'List<int[]>' }, ' 收集，返回前转数组。'],
         },
       ],
     },
@@ -563,25 +661,6 @@ class Solution {
       },
       constraints: ['1 ≤ m, n ≤ 10', '兼容非方阵、单行和单列', 'O(1) 额外空间'],
     },
-    derivation: {
-      steps: [
-        { label: '建模', title: '按圈向内缩', sub: '省掉 O(mn) 的 visited 数组' },
-        { label: '边界', title: '四个闭区间端点', sub: 'top / bottom / left / right', accent: 'blue' },
-        { label: '推进', title: '走完一边缩一格', sub: 'top++ / right-- / bottom-- / left++', accent: 'blue' },
-        { label: '刹车', title: '每边判元素总数', sub: 'res.size() < m * n', accent: 'red' },
-      ],
-      notes: [
-        {
-          label: '核心思路',
-          body: ['用四个变量框出当前未访问的闭区间矩形，每走完一条边就把对应边界往里缩一格（', { term: '边界收缩' }, '），直到收集满 ', { code: 'm * n' }, ' 个元素。'],
-        },
-        {
-          label: '边界',
-          kind: 'pitfall',
-          body: ['单行矩阵（如 ', { code: '[[1,2,3]]' }, '）走完第一条边后 ', { code: 'top' }, ' 已经超过 ', { code: 'bottom' }, '，若不拦住，第三条边（右→左）会倒着再扫一遍。四条边循环条件统一加上 ', { red: '&& res.size() < total' }, ' 最稳妥。'],
-        },
-      ],
-    },
     code: {
       approach: '四边界收缩模拟',
       java: `import java.util.*;
@@ -594,15 +673,19 @@ class Solution {
         int total = m * n;
 
         while (res.size() < total) {
+            // 1. 上边：左 -> 右
             for (int j = left; j <= right && res.size() < total; j++) res.add(matrix[top][j]);
             top++;
 
+            // 2. 右边：上 -> 下
             for (int i = top; i <= bottom && res.size() < total; i++) res.add(matrix[i][right]);
             right--;
 
+            // 3. 下边：右 -> 左
             for (int j = right; j >= left && res.size() < total; j--) res.add(matrix[bottom][j]);
             bottom--;
 
+            // 4. 左边：下 -> 上
             for (int i = bottom; i >= top && res.size() < total; i--) res.add(matrix[i][left]);
             left++;
         }
@@ -617,22 +700,61 @@ class Solution {
         '（不计输出列表）。',
       ],
     },
+    walkthrough: [
+      [
+        '用 ',
+        { code: 'top / bottom / left / right' },
+        ' 四个闭区间端点框住还没走过的矩形区域，比开 ',
+        { code: 'boolean[][] visited' },
+        ' 省空间也不容易转向出错。因为四个边界都是闭区间端点，所以四条边的循环条件全带等号（',
+        { code: '<=' },
+        ' 或 ',
+        { code: '>=' },
+        '）。',
+      ],
+      [
+        '外层 ',
+        { code: 'while' },
+        ' 按“上边→右边→下边→左边”的顺序走完一圈，每走完一条边立刻把对应边界往里缩一格（',
+        { code: 'top++' },
+        '、',
+        { code: 'right--' },
+        '、',
+        { code: 'bottom--' },
+        '、',
+        { code: 'left++' },
+        '），这样四个拐角元素不会重复访问。',
+      ],
+      [
+        '每条边的 ',
+        { code: 'for' },
+        ' 条件里都加了 ',
+        { red: '&& res.size() < total' },
+        '，这是防非方阵越界的关键：比如单行矩阵 ',
+        { code: '[[1, 2, 3]]' },
+        '，第 1 块走完就收齐了全部元素，但 ',
+        { code: 'bottom' },
+        ' 还没动，如果不加这个刹车条件，第 3 块会沿着 ',
+        { code: 'bottom' },
+        ' 倒着再扫一遍。',
+      ],
+    ],
     dataStructures: {
       relatedDs: 'array-string',
       methods: [
         {
           method: 'matrix.length / matrix[0].length',
           structure: 'int[][]',
-          action: '读取行数 m 与列数 n',
+          action: '获取行数 m 与列数 n',
           complexity: 'O(1)',
-          tip: ['外层长度是行数 ', { code: 'm' }, '，内层长度是列数 ', { code: 'n' }, '，写边界时别写反。'],
+          tip: ['外层长度是行数 ', { code: 'm' }, '，内层长度是列数 ', { code: 'n' }, '，初始化 bottom 和 right 时别写反。'],
         },
         {
-          method: 'res.size() < m * n',
+          method: 'res.size() < total',
           structure: 'ArrayList',
-          action: '控制全部四条边及时停下',
+          action: '统一拦截四条边的越界与重走',
           complexity: 'O(1)',
-          tip: ['统一用已收集数量做刹车条件，省去为单行/单列分别写 ', { code: 'if (top <= bottom)' }, '。'],
+          tip: ['比分别写 ', { code: 'if (top <= bottom)' }, ' 和 ', { code: 'if (left <= right)' }, ' 更不容易漏。'],
         },
       ],
     },

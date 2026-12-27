@@ -28,37 +28,14 @@ export const PROBLEMS_PART_2: ProblemHandout[] = [
       },
       constraints: ['get 和 put 均摊 O(1)', 'put 已存在的 key 要更新值并刷新位置'],
     },
-    derivation: {
-      steps: [
-        { label: '需求', title: 'O(1) 查找 + O(1) 调序', sub: '单用 Map 或单用链表都不够' },
-        { label: '组合', title: 'HashMap + 双向链表', sub: 'Map 存节点引用，链表排新旧', accent: 'blue' },
-        { label: '简化', title: '头尾双哨兵', sub: '消除所有空指针特判', accent: 'blue' },
-        { label: '同步', title: 'Node 同时存 key', sub: '淘汰尾节点时同步删 Map', accent: 'red' },
-      ],
-      notes: [
-        {
-          label: '核心思路',
-          body: ['约定 ', { code: 'head.next' }, ' 最新、', { code: 'tail.prev' }, ' 最旧。任何被 ', { code: 'get' }, ' 或更新的节点都执行 ', { code: 'remove(node)' }, ' + ', { code: 'addToHead(node)' }, '；超容时淘汰 ', { code: 'tail.prev' }, '。'],
-        },
-        {
-          label: '易错',
-          kind: 'pitfall',
-          body: ['必须用', { term: '双向链表' }, '，因为摘除中间节点需要改前驱的 ', { code: 'next' }, '，单向链表拿不到前驱会退化为 O(n)。'],
-        },
-        {
-          label: '易错',
-          kind: 'pitfall',
-          body: [{ red: 'Node 里必须保存 key' }, '。超容删尾节点 ', { code: 'oldest = tail.prev' }, ' 时要同步执行 ', { code: 'map.remove(oldest.key)' }, '，只存 value 删不掉 Map 里的对应项。更新已有 key 时别误触发超容淘汰。'],
-        },
-      ],
-    },
     code: {
       approach: 'HashMap + 双向链表（带头尾双哨兵）',
       java: `import java.util.*;
 
 class LRUCache {
+    // 1. 双向链表节点（必须同时存 key）
     private static class Node {
-        int key, value; // 存 key 用于淘汰尾部时同步删除 Map
+        int key, value;
         Node prev, next;
         Node(int key, int value) {
             this.key = key;
@@ -68,8 +45,8 @@ class LRUCache {
 
     private final int capacity;
     private final Map<Integer, Node> map = new HashMap<>();
-    private final Node head = new Node(0, 0); // 头哨兵（最新侧）
-    private final Node tail = new Node(0, 0); // 尾哨兵（最旧侧）
+    private final Node head = new Node(0, 0);
+    private final Node tail = new Node(0, 0);
 
     public LRUCache(int capacity) {
         this.capacity = capacity;
@@ -77,6 +54,7 @@ class LRUCache {
         tail.prev = head;
     }
 
+    // 2. 查询：命中则挪到头部
     public int get(int key) {
         Node node = map.get(key);
         if (node == null) return -1;
@@ -85,6 +63,7 @@ class LRUCache {
         return node.value;
     }
 
+    // 3. 写入：存在就更新并挪头，不存在就新建，超容淘汰尾部
     public void put(int key, int value) {
         Node node = map.get(key);
         if (node != null) {
@@ -103,6 +82,7 @@ class LRUCache {
         }
     }
 
+    // 4. 链表摘除与头插原语
     private void remove(Node node) {
         node.prev.next = node.next;
         node.next.prev = node.prev;
@@ -127,6 +107,53 @@ class LRUCache {
         '。',
       ],
     },
+    walkthrough: [
+      [
+        '同时要求 O(1) 查找和 O(1) 调整访问顺序，所以用 ',
+        { code: 'HashMap' },
+        ' 做 key 到节点的索引，用 ',
+        { term: '双向链表' },
+        ' 维护新旧顺序（约定 ',
+        { code: 'head.next' },
+        ' 最新、',
+        { code: 'tail.prev' },
+        ' 最旧）。不用单向链表是因为摘除中间节点需要改前驱指针，单向链表找前驱会退化成 O(n)。',
+      ],
+      [
+        '构造函数把两个 ',
+        { term: '哨兵节点' },
+        ' ',
+        { code: 'head' },
+        ' 和 ',
+        { code: 'tail' },
+        ' 首尾相连，所有真实节点都夹在它们之间。这样做最大的好处是第 4 块的 ',
+        { code: 'remove' },
+        ' 和 ',
+        { code: 'addToHead' },
+        ' 全程不需要判空，写起来不容易断链。',
+      ],
+      [
+        '第 2 块 ',
+        { code: 'get' },
+        ' 查不到返回 -1，查到就先 ',
+        { code: 'remove' },
+        ' 再 ',
+        { code: 'addToHead' },
+        ' 刷新到最前面。第 3 块 ',
+        { code: 'put' },
+        ' 分两条路：key 已存在时改值、挪到头部后',
+        { red: '直接 return' },
+        '（不要走到下面的超容判断）；key 不存在时新建节点写入 Map 并头插，如果 ',
+        { code: 'map.size() > capacity' },
+        ' 就把 ',
+        { code: 'tail.prev' },
+        ' 同时从 Map 和链表删掉。第 1 块 ',
+        { red: 'Node 里必须存 key' },
+        '，正是为了这里能调用 ',
+        { code: 'map.remove(oldest.key)' },
+        '。',
+      ],
+    ],
     dataStructures: {
       relatedDs: 'linked-list',
       methods: [
@@ -135,14 +162,14 @@ class LRUCache {
           structure: 'HashMap',
           action: 'key 直接定位到链表节点',
           complexity: 'O(1)',
-          tip: ['Value 存 ', { code: 'Node' }, ' 引用而不是裸值，拿到节点就能 O(1) 调链表位置。'],
+          tip: ['Value 存 ', { code: 'Node' }, ' 引用而不是 int，拿到节点就能 O(1) 调位置。'],
         },
         {
           method: 'head.next = tail; tail.prev = head;',
           structure: '头尾双哨兵',
-          action: '初始化永不为空的链表框架',
+          action: '消除所有插入与删除判空',
           complexity: 'O(1)',
-          tip: ['配合 ', { term: '哨兵节点' }, '，', { code: 'remove' }, ' 与 ', { code: 'addToHead' }, ' 都不需要判空。'],
+          tip: ['抽成私有的 ', { code: 'remove' }, ' 和 ', { code: 'addToHead' }, '，get 和 put 都能复用。'],
         },
       ],
     },
@@ -171,45 +198,23 @@ class LRUCache {
       },
       constraints: ['所有节点值互不相同', 'p 和 q 均存在于树中', '普通二叉树（非 BST）'],
     },
-    derivation: {
-      steps: [
-        { label: '定义', title: '明确递归返回值', sub: '子树里找到的 p / q / LCA', accent: 'blue' },
-        { label: '出口', title: '遇 null / p / q 直返', sub: '不用再往 p 或 q 下方搜' },
-        { label: '遍历', title: '后序拿左右结果', sub: '先查 left 再查 right', accent: 'blue' },
-        { label: '汇总', title: '双非空即当前 root', sub: '单非空原样往上透传', accent: 'red' },
-      ],
-      notes: [
-        {
-          label: '核心思路',
-          body: ['典型的 ', { term: '后序汇总' }, '：父节点拿到左右子树返回结果后，如果两边都非空，说明 p、q 分布在两侧，当前 ', { code: 'root' }, ' 就是 LCA；如果只有一边非空，就把那一边的结果往上传递。'],
-        },
-        {
-          label: '易错',
-          kind: 'pitfall',
-          body: ['遇到 ', { code: 'root == p' }, ' 立刻返回不会漏掉 q 在 p 子树里的情况：因为题目保证 p、q 都在树中，如果 q 在 p 下方，p 本身就是答案；如果 q 在别处，另一侧分支会把 q 报上来，到公共祖先处刚好合并。'],
-        },
-        {
-          label: '区分',
-          body: ['本题是普通二叉树，不能按节点值大小剪枝（那是 #235 二叉搜索树的做法）。'],
-        },
-      ],
-    },
     code: {
       approach: '后序递归自底向上汇总',
       java: `class Solution {
     public TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) {
+        // 1. 递归出口：越过叶子或命中 p / q
         if (root == null || root == p || root == q) {
             return root;
         }
 
+        // 2. 后序递归：先查左右子树
         TreeNode left = lowestCommonAncestor(root.left, p, q);
         TreeNode right = lowestCommonAncestor(root.right, p, q);
 
-        // 左右都找到了目标，说明 p、q 在当前节点两侧
+        // 3. 左右都非空则当前节点是 LCA，否则透传非空侧
         if (left != null && right != null) {
             return root;
         }
-        // 只有一侧有结果（或全空），直接向上传
         return left != null ? left : right;
     }
 }`,
@@ -221,6 +226,37 @@ class LRUCache {
         '（h 为树高，最坏链状树 O(n)）。',
       ],
     },
+    walkthrough: [
+      [
+        '先看函数的返回值含义：在以 ',
+        { code: 'root' },
+        ' 为根的子树里找 ',
+        { code: 'p' },
+        ' 和 ',
+        { code: 'q' },
+        '，找到谁就返回谁，两个都找到就返回它们的最近公共祖先，一个都没找到返回 ',
+        { code: 'null' },
+        '。本题是普通二叉树没有大小顺序，不能像 BST 那样按值往单侧剪枝，只能用 ',
+        { term: '后序汇总' },
+        ' 先查完左右再判断。',
+      ],
+      [
+        '第 1 块遇到空节点或命中 ',
+        { code: 'p / q' },
+        ' 时直接返回 ',
+        { code: 'root' },
+        '。这里容易犯嘀咕：',
+        { red: '遇到 p 就立刻 return，万一 q 藏在 p 下面怎么办？' },
+        '其实没关系，题目保证 p、q 都在树里，如果 q 真在 p 子树里，那 p 本身就是 LCA，不用再往下搜；如果 q 在树的另一侧，另一侧分支会把 q 报上来，汇总到公共祖先时刚好进入第 3 块的 ',
+        { code: 'left != null && right != null' },
+        '。',
+      ],
+      [
+        '第 2 块拿回左右子树的结果后，第 3 块分两种情况收口：两边都非空说明 p 和 q 刚好分居当前节点两侧，当前 ',
+        { code: 'root' },
+        ' 就是答案；只有一边非空（或者全空）就直接把那一侧的返回值原样往上透传。',
+      ],
+    ],
     dataStructures: {
       relatedDs: 'tree-graph',
       methods: [
@@ -229,7 +265,7 @@ class LRUCache {
           structure: 'TreeNode',
           action: '直接比较节点对象引用',
           complexity: 'O(1)',
-          tip: ['参数传入的就是树里的 ', { code: 'TreeNode' }, ' 对象，直接用引用判等即可。'],
+          tip: ['参数传入的就是树里的 ', { code: 'TreeNode' }, ' 对象，直接用引用判等。'],
         },
       ],
     },
@@ -264,36 +300,13 @@ class LRUCache {
       },
       constraints: ['1 ≤ V ≤ 2000', '0 ≤ E ≤ 5000', '等价于有向图存在拓扑序'],
     },
-    derivation: {
-      steps: [
-        { label: '建模', title: '依赖转有向边', sub: '[a, b] 建边 b → a', accent: 'blue' },
-        { label: '建图', title: '邻接表 + 入度表', sub: 'indegree[a] 记前置课数量', accent: 'blue' },
-        { label: '入队', title: '入度为 0 先入队', sub: '无前置依赖可直接修' },
-        { label: '判环', title: '出队数 == V ?', sub: '有环节点永远无法入队', accent: 'red' },
-      ],
-      notes: [
-        {
-          label: '核心思路',
-          body: ['用 ', { term: '拓扑排序' }, ' 不断出队入度为 0 的课程，并把依赖它的后继课程入度减 1；入度降为 0 就入队。环里的节点入度永远大于 0，所以 ', { code: 'finished == numCourses' }, ' 等价于无环。'],
-        },
-        {
-          label: '易错',
-          kind: 'pitfall',
-          body: [{ red: '边方向别建反' }, '：', { code: '[a, b]' }, ' 是先学 b 再学 a，所以边是 ', { code: 'b -> a' }, '，入度加在 ', { code: 'indegree[a]' }, ' 上。'],
-        },
-        {
-          label: '易错',
-          kind: 'pitfall',
-          body: ['Java 建邻接表 ', { code: 'List<List<Integer>>' }, ' 时，必须先循环 ', { code: 'numCourses' }, ' 次 ', { code: 'graph.add(new ArrayList<>())' }, '，否则后面 ', { code: 'graph.get(dep)' }, ' 会越界。'],
-        },
-      ],
-    },
     code: {
       approach: 'Kahn BFS 拓扑排序（邻接表 + 入度表 + 队列）',
       java: `import java.util.*;
 
 class Solution {
     public boolean canFinish(int numCourses, int[][] prerequisites) {
+        // 1. 建邻接表与入度表
         List<List<Integer>> graph = new ArrayList<>();
         int[] indegree = new int[numCourses];
         for (int i = 0; i < numCourses; i++) {
@@ -301,15 +314,17 @@ class Solution {
         }
         for (int[] pre : prerequisites) {
             int course = pre[0], dep = pre[1];
-            graph.get(dep).add(course); // 边：dep -> course
+            graph.get(dep).add(course);
             indegree[course]++;
         }
 
+        // 2. 所有入度为 0 的课程先入队
         Queue<Integer> queue = new ArrayDeque<>();
         for (int i = 0; i < numCourses; i++) {
             if (indegree[i] == 0) queue.offer(i);
         }
 
+        // 3. BFS 逐层剥离，统计修完的课程数
         int finished = 0;
         while (!queue.isEmpty()) {
             int cur = queue.poll();
@@ -331,6 +346,47 @@ class Solution {
         '。',
       ],
     },
+    walkthrough: [
+      [
+        '先修关系本质是有向图，能全部修完等价于图里没有环，也就是能跑完 ',
+        { term: '拓扑排序' },
+        '。第 1 块用 ',
+        { term: '邻接表' },
+        ' 存每门课解锁哪些后续课，用 ',
+        { code: 'indegree[i]' },
+        ' 记第 i 门课还差几门先修课。',
+      ],
+      [
+        '第 1 块有两处容易写错：一是 ',
+        { red: '必须先循环 numCourses 次往 graph 里填满空 ArrayList' },
+        '，不然 ',
+        { code: 'graph.get(dep)' },
+        ' 直接越界；二是',
+        { red: '边方向别建反' },
+        '，',
+        { code: '[course, dep]' },
+        ' 是先学 ',
+        { code: 'dep' },
+        ' 再学 ',
+        { code: 'course' },
+        '，所以边从 ',
+        { code: 'dep' },
+        ' 指向 ',
+        { code: 'course' },
+        '，入度加在 ',
+        { code: 'indegree[course]' },
+        ' 上。',
+      ],
+      [
+        '第 2 块把所有入度为 0、没有前置依赖的课放进队列。第 3 块每次弹出当前可学的课 ',
+        { code: 'cur' },
+        '，把已修计数 ',
+        { code: 'finished++' },
+        '，同时把所有依赖它的后继课入度减 1；减到 0 就立刻入队。处在环上的课入度永远大于 0，进不了队列，所以最后直接比较 ',
+        { code: 'finished == numCourses' },
+        ' 即可。',
+      ],
+    ],
     dataStructures: {
       relatedDs: 'tree-graph',
       methods: [
@@ -339,21 +395,21 @@ class Solution {
           structure: '邻接表',
           action: '存每个顶点的出边列表',
           complexity: 'O(V + E)',
-          tip: ['稀疏图标准存法，比邻接矩阵省空间。'],
+          tip: ['稀疏图标准存法，建完先循环初始化 V 个空 List。'],
         },
         {
           method: 'Queue<Integer> queue = new ArrayDeque<>()',
           structure: 'BFS 队列',
-          action: '维护入度归零的可学课程',
+          action: '存放当前入度归零的节点',
           complexity: 'O(1)',
-          tip: ['用 ', { code: 'offer / poll / isEmpty' }, '，不要和栈方法混写。'],
+          tip: ['用 ', { code: 'offer / poll / isEmpty' }, '，不混栈方法。'],
         },
         {
           method: 'int[] indegree = new int[numCourses]',
           structure: '入度数组',
-          action: '记录剩余先修课数',
+          action: '记录每门课剩余前置数',
           complexity: 'O(1)',
-          tip: ['减到 0 的那一刻立刻入队，保证每个顶点至多入队一次。'],
+          tip: ['只有减到 0 时才入队，保证每个节点最多入队一次。'],
         },
       ],
     },
@@ -382,30 +438,6 @@ class Solution {
       },
       constraints: ['1 ≤ n ≤ 6', '元素互不相同'],
     },
-    derivation: {
-      steps: [
-        { label: '决策树', title: '逐位填数', sub: '每层从 0 到 n-1 枚举' },
-        { label: '防重', title: 'boolean[] used', sub: '跳过当前路径已选下标', accent: 'blue' },
-        { label: '回溯', title: '选 → 递归 → 撤销', sub: '对称恢复 path 和 used', accent: 'blue' },
-        { label: '收集', title: '深拷贝快照', sub: 'new ArrayList<>(path)', accent: 'red' },
-      ],
-      notes: [
-        {
-          label: '核心思路',
-          body: ['排列看顺序，所以每层循环都从 ', { code: '0' }, ' 开始，用 ', { code: 'used[i]' }, ' 标记哪些下标已经在当前路径里。走完递归返回时按 ', { term: '回溯三步' }, ' 原样撤销。'],
-        },
-        {
-          label: '易错',
-          kind: 'pitfall',
-          body: ['收集结果必须写 ', { red: 'res.add(new ArrayList<>(path))' }, '（', { term: '深拷贝收集' }, '）。直接传 ', { code: 'path' }, ' 引用，递归退栈清空后答案里全是空列表。'],
-        },
-        {
-          label: '易错',
-          kind: 'pitfall',
-          body: ['撤销末尾元素写 ', { code: 'path.remove(path.size() - 1)' }, '，不能传 ', { code: 'nums[i]' }, '（', { code: 'List<Integer>.remove(int)' }, ' 会把参数当下标去删）。'],
-        },
-      ],
-    },
     code: {
       approach: '回溯 + used 数组',
       java: `import java.util.*;
@@ -421,11 +453,13 @@ class Solution {
     }
 
     private void dfs(int[] nums, boolean[] used, List<Integer> path) {
+        // 1. 凑满长度，深拷贝收集结果
         if (path.size() == nums.length) {
-            res.add(new ArrayList<>(path)); // 必须深拷贝，不能直接 add(path)
+            res.add(new ArrayList<>(path));
             return;
         }
 
+        // 2. 枚举未用元素：做选择 -> 递归 -> 撤销
         for (int i = 0; i < nums.length; i++) {
             if (used[i]) continue;
 
@@ -447,6 +481,49 @@ class Solution {
         '。',
       ],
     },
+    walkthrough: [
+      [
+        '排列和组合不同，顺序不同算不同答案（',
+        { code: '[1,2]' },
+        ' 和 ',
+        { code: '[2,1]' },
+        ' 都要），所以第 2 块每层循环都必须从 ',
+        { code: 'i = 0' },
+        ' 重新开始扫，靠一个 ',
+        { code: 'boolean[] used' },
+        ' 标记当前路径已经选过哪些下标。',
+      ],
+      [
+        '第 1 块到达终止条件 ',
+        { code: 'path.size() == nums.length' },
+        ' 时收集一个完整排列。这里千万注意：',
+        { red: '必须写 res.add(new ArrayList<>(path))' },
+        '（',
+        { term: '深拷贝收集' },
+        '）。整个搜索过程都在改同一个 ',
+        { code: 'path' },
+        ' 对象，如果直接 ',
+        { code: 'res.add(path)' },
+        '，等递归退栈撤销完之后，结果集里全是空列表。',
+      ],
+      [
+        '第 2 块递归前后严格成对操作：进入前加入 ',
+        { code: 'path' },
+        ' 并把 ',
+        { code: 'used[i]' },
+        ' 置 ',
+        { code: 'true' },
+        '，返回后删掉末尾并改回 ',
+        { code: 'false' },
+        '，保证不影响后面的兄弟分支。删末尾务必传下标 ',
+        { red: 'path.remove(path.size() - 1)' },
+        '，不要传 ',
+        { code: 'nums[i]' },
+        '，Java 会把 ',
+        { code: 'int' },
+        ' 参数当下标去删导致越界。',
+      ],
+    ],
     dataStructures: {
       relatedDs: 'array-string',
       methods: [
@@ -455,21 +532,21 @@ class Solution {
           structure: 'ArrayList',
           action: '深拷贝当前路径',
           complexity: 'O(n)',
-          tip: ['保存当前快照，不受后续回溯撤销影响。'],
+          tip: ['保存独立副本，不受后续回溯修改影响。'],
         },
         {
           method: 'path.remove(path.size() - 1)',
           structure: 'ArrayList',
           action: '撤销最后一个选择',
           complexity: 'O(1)',
-          tip: ['删末尾元素不触发数组搬移；参数传下标而不是值。'],
+          tip: ['删末尾元素 O(1)；参数必须传下标而不是元素值。'],
         },
         {
           method: 'boolean[] used = new boolean[nums.length]',
           structure: 'boolean[]',
           action: 'O(1) 判断下标是否已选',
           complexity: 'O(1)',
-          tip: ['比 ', { code: 'path.contains()' }, ' 的 O(n) 查找快。'],
+          tip: ['比 ', { code: 'path.contains()' }, ' 的 O(n) 查找更快。'],
         },
       ],
     },
@@ -502,52 +579,30 @@ class Solution {
       },
       constraints: ['0 ≤ n ≤ 10⁵（可能为空数组）', '必须严格 O(log n)'],
     },
-    derivation: {
-      steps: [
-        { label: '痛点', title: '普通二分不保边界', sub: '找到后线性向两侧扩最坏 O(n)' },
-        { label: '原语', title: '手写 lowerBound', sub: '找第一个 >= value 的位置', accent: 'blue' },
-        { label: '校验', title: '查左界判是否存在', sub: '越界或值不等返 [-1, -1]', accent: 'red' },
-        { label: '复用', title: '右界 = lowerBound(t+1)-1', sub: '只写一套二分逻辑', accent: 'blue' },
-      ],
-      notes: [
-        {
-          label: '核心思路',
-          body: ['写一个闭区间 ', { term: 'lowerBound' }, ' 找第一个 ', { code: '>= value' }, ' 的下标：左界就是 ', { code: 'lowerBound(target)' }, '，因为元素都是整数，最后一个 ', { code: '== target' }, ' 的位置等于 ', { code: 'lowerBound(target + 1) - 1' }, '。'],
-        },
-        {
-          label: '边界',
-          kind: 'pitfall',
-          body: ['找左边界时', { red: '不能在 nums[mid] == value 时提前 return' }, '，必须把等号并进 ', { code: 'nums[mid] >= value' }, ' 分支并执行 ', { code: 'right = mid - 1' }, ' 继续往左压；循环条件用 ', { code: 'while (left <= right)' }, '。'],
-        },
-        {
-          label: '边界',
-          kind: 'pitfall',
-          body: ['校验存在性必须先判越界再取值：', { code: 'if (leftBound == nums.length || nums[leftBound] != target)' }, '，否则 target 大于全数组时下标越界。中点写 ', { term: '防溢出中点' }, '。'],
-        },
-      ],
-    },
     code: {
       approach: '复用闭区间 lowerBound 查找左右边界',
       java: `class Solution {
     public int[] searchRange(int[] nums, int target) {
         if (nums == null || nums.length == 0) return new int[]{-1, -1};
 
+        // 1. 找左边界并校验 target 是否存在
         int leftBound = lowerBound(nums, target);
         if (leftBound == nums.length || nums[leftBound] != target) {
             return new int[]{-1, -1};
         }
 
+        // 2. 找 target + 1 的左边界再减一，即右边界
         int rightBound = lowerBound(nums, target + 1) - 1;
         return new int[]{leftBound, rightBound};
     }
 
-    // 返回非递减数组中第一个 >= value 的下标（全小于则返回 nums.length）
+    // 3. 闭区间二分：返回第一个 >= value 的下标
     private int lowerBound(int[] nums, int value) {
         int left = 0, right = nums.length - 1;
         while (left <= right) {
             int mid = left + (right - left) / 2;
             if (nums[mid] >= value) {
-                right = mid - 1; // 找最左边界：命中相等也要继续向左缩
+                right = mid - 1;
             } else {
                 left = mid + 1;
             }
@@ -563,21 +618,62 @@ class Solution {
         '。',
       ],
     },
+    walkthrough: [
+      [
+        '不能用普通二分找到一个 ',
+        { code: 'target' },
+        ' 再往左右线性扩展，数组全一样时会退化成 O(n)。这里把问题统一到第 3 块的 ',
+        { term: 'lowerBound' },
+        '：在非递减数组里找第一个 ',
+        { code: '>= value' },
+        ' 的位置。',
+      ],
+      [
+        '第 3 块用左闭右闭区间 ',
+        { code: '[left, right]' },
+        '，因为 ',
+        { code: 'left == right' },
+        ' 时还剩 1 个元素没检查，循环必须写 ',
+        { red: 'while (left <= right)' },
+        '。中点写 ',
+        { term: '防溢出中点' },
+        '。核心在于 ',
+        { red: 'nums[mid] >= value 时不能直接 return' },
+        '，遇到相等说明左边可能还有更靠前的目标，只能压低右界 ',
+        { code: 'right = mid - 1' },
+        ' 继续往左找；循环结束时 ',
+        { code: 'left' },
+        ' 停在第一个 ',
+        { code: '>= value' },
+        ' 的下标（若全都比 value 小，停在 ',
+        { code: 'nums.length' },
+        '）。',
+      ],
+      [
+        '第 1 块拿到 ',
+        { code: 'leftBound' },
+        ' 后，校验存在性时',
+        { red: '必须先判 leftBound == nums.length 再取 nums[leftBound]' },
+        '，利用短路求值防越界。确认 target 存在后，第 2 块直接复用同一个函数找第一个 ',
+        { code: '>= target + 1' },
+        ' 的位置再减 1，就是最后一个等于 target 的下标，省掉再写第二套右边界二分。',
+      ],
+    ],
     dataStructures: {
       methods: [
         {
           method: 'lowerBound(nums, target)',
           structure: '二分原语',
-          action: '找首个 >= target 下标',
+          action: '定位首个 >= target 的位置',
           complexity: 'O(log n)',
-          tip: ['等价 C++ 的 ', { code: 'std::lower_bound' }, '，#35 搜索插入位置可直接复用。'],
+          tip: ['等价 C++ 的 ', { code: 'std::lower_bound' }, '，#35 搜索插入位置可直接套用。'],
         },
         {
           method: 'lowerBound(nums, target + 1) - 1',
           structure: '二分原语',
-          action: '定位右边界',
+          action: '复用同一函数找右边界',
           complexity: 'O(log n)',
-          tip: ['题目限制 ', { code: 'target ≤ 10⁹' }, '，', { code: 'target + 1' }, ' 不会 int 溢出。'],
+          tip: ['题目范围 ', { code: 'target ≤ 10⁹' }, '，', { code: 'target + 1' }, ' 不会溢出。'],
         },
       ],
     },
@@ -610,30 +706,6 @@ class Solution {
       },
       constraints: ['1 ≤ n ≤ 10⁵', '必须严格更高才算升温'],
     },
-    derivation: {
-      steps: [
-        { label: '归类', title: '找右侧首个更大', sub: '单调栈典型信号' },
-        { label: '栈义', title: '存未升温的下标', sub: '栈底到栈顶温度非递增', accent: 'blue' },
-        { label: '结算', title: '新温 > 栈顶循环弹', sub: 'answer[prev] = i - prev', accent: 'red' },
-        { label: '善后', title: '栈内剩余不处理', sub: 'int[] 默认初值就是 0' },
-      ],
-      notes: [
-        {
-          label: '核心思路',
-          body: ['用 ', { term: '单调栈' }, ' 存还没等到升温的下标。新一天温度高于栈顶时，它可能同时是栈里连续多天的答案，所以用 ', { code: 'while' }, ' 循环弹出结算天数差。'],
-        },
-        {
-          label: '边界',
-          kind: 'pitfall',
-          body: ['判断条件必须写严格大于 ', { red: '>' }, '，不能写 ', { code: '>=' }, '（连续两天一样热不算升温）。'],
-        },
-        {
-          label: '易错',
-          kind: 'pitfall',
-          body: ['栈里存', { strong: '下标' }, '不存温度：既能通过 ', { code: 'temperatures[idx]' }, ' 比较大小，又能直接算差值 ', { code: 'i - prevIndex' }, ' 并填进 ', { code: 'answer[prevIndex]' }, '。'],
-        },
-      ],
-    },
     code: {
       approach: '单调递减栈（ArrayDeque 存下标）',
       java: `import java.util.*;
@@ -641,14 +713,16 @@ class Solution {
 class Solution {
     public int[] dailyTemperatures(int[] temperatures) {
         int n = temperatures.length;
-        int[] answer = new int[n]; // 默认为 0，遍历完留在栈里的下标无需再处理
-        Deque<Integer> stack = new ArrayDeque<>(); // 存下标，对应温度从底到顶非递增
+        int[] answer = new int[n];
+        Deque<Integer> stack = new ArrayDeque<>();
 
         for (int i = 0; i < n; i++) {
+            // 1. 当前温度高于栈顶：循环弹栈结算天数差
             while (!stack.isEmpty() && temperatures[i] > temperatures[stack.peek()]) {
                 int prevIndex = stack.pop();
                 answer[prevIndex] = i - prevIndex;
             }
+            // 2. 当前下标入栈等待更高温度
             stack.push(i);
         }
         return answer;
@@ -662,9 +736,41 @@ class Solution {
         '。',
       ],
     },
+    walkthrough: [
+      [
+        '这题要对每一天找右侧第一个更高的温度。如果每天往后硬扫，递减数组会退化成 O(n²)。这里用 ',
+        { term: 'ArrayDeque' },
+        ' 当 ',
+        { term: '单调栈' },
+        '，专门存那些“还没等到升温”的天的下标，让栈内对应温度从栈底到栈顶保持非递增。',
+      ],
+      [
+        '第 1 块 ',
+        { code: 'while' },
+        ' 是核心结算逻辑：如果第 ',
+        { code: 'i' },
+        ' 天比栈顶那天更热，说明栈顶等到了答案，弹出并记下天数差 ',
+        { code: 'i - prevIndex' },
+        '。因为新的一天可能同时比栈里连续好几天都热，所以必须用 ',
+        { code: 'while' },
+        ' 循环弹。这里有两个别写错的细节：比较符必须写严格大于 ',
+        { red: '>' },
+        '（连续两天温度相同不算升温，不能写 ',
+        { code: '>=' },
+        '）；栈里要存',
+        { red: '下标' },
+        '而不是温度，不然算不出 ',
+        { code: 'i - prevIndex' },
+        '。',
+      ],
+      [
+        '第 2 块把当前下标压入栈开始等待。循环结束后栈里还剩的元素说明后面再没出现更高温度，因为 Java 的 ',
+        { code: 'int[]' },
+        ' 默认初始值本来就是 0，不需要再额外清空栈。',
+      ],
+    ],
     dataStructures: {
       relatedDs: 'stack-queue',
-      lead: ['用 ', { term: 'ArrayDeque' }, ' 当栈的标准写法（只用栈方法，不混队列方法）：'],
       methods: [
         {
           method: 'Deque<Integer> stack = new ArrayDeque<>()',

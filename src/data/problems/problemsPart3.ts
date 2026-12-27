@@ -26,68 +26,23 @@ export const PROBLEMS_PART_3: ProblemHandout[] = [
       },
       constraints: ['1 ≤ n ≤ 10⁵', '要求优于 O(n log n)', '答案唯一'],
     },
-    derivation: {
-      steps: [
-        { label: '统计', title: 'HashMap 记频次', sub: 'num → freq，耗时 O(n)' },
-        { label: '选堆', title: '容量 K 的小顶堆', sub: '堆顶是前 K 的最低门槛', accent: 'blue' },
-        { label: '筛选', title: '遍历 map.keySet()', sub: '比堆顶高频才替换', accent: 'red' },
-        { label: '输出', title: '循环 poll 收答案', sub: '整体 O(n log k)' },
-      ],
-      notes: [
-        {
-          label: '核心思路',
-          body: ['先统计频次，再把问题转为求频次前 k 大。用容量卡死在 k 的小顶堆，单次入/出堆只花 O(log k)，比全量入大顶堆的 O(n log n) 快。'],
-        },
-        {
-          label: '易错',
-          kind: 'pitfall',
-          body: [{ red: '遍历对象必须是 freq.keySet()，不能遍历原数组 nums' }, '。直接遍历 nums 会把重复出现的同一个数字反复塞进堆里导致结果重复。'],
-        },
-        {
-          label: '补充',
-          body: ['如果被追问能不能做到 O(n)，可以用桶排序：因为频次最大不超过 n，开长度 ', { code: 'n + 1' }, ' 的桶数组按频次倒序收集前 k 个。'],
-        },
-      ],
-      contrast: {
-        lead: ['求前 K 大时小顶堆与大顶堆的差别：'],
-        columns: [
-          {
-            tag: '推荐：容量 K 小顶堆',
-            title: '只保留最大的 K 个候选',
-            accent: 'blue',
-            highlight: 'O(n log k)',
-            sub: '堆顶即淘汰门槛',
-            note: ['新元素频次高于堆顶才 ', { code: 'poll + offer' }, '，堆大小始终不超过 k。'],
-          },
-          {
-            tag: '不满足进阶：全量大顶堆',
-            title: '全部入堆再弹 K 次',
-            accent: 'red',
-            highlight: 'O(n log n)',
-            sub: '堆规模可达 n',
-            note: ['所有不同元素全入堆，复杂度无法优于 O(n log n)。'],
-          },
-        ],
-        rule: ['求前 K 大用小顶堆，求前 K 小用大顶堆。'],
-      },
-    },
     code: {
       approach: 'HashMap 计频次 + 容量 K 小顶堆',
       java: `import java.util.*;
 
 class Solution {
     public int[] topKFrequent(int[] nums, int k) {
+        // 1. 统计每个数字的出现频次
         Map<Integer, Integer> freq = new HashMap<>();
         for (int num : nums) {
             freq.put(num, freq.getOrDefault(num, 0) + 1);
         }
 
-        // 容量为 k 的小顶堆：按频次升序，堆顶是前 k 里的最低频
+        // 2. 维护容量为 k 的小顶堆（按频次升序）
         PriorityQueue<Integer> minHeap = new PriorityQueue<>(
             (a, b) -> Integer.compare(freq.get(a), freq.get(b))
         );
-
-        for (int num : freq.keySet()) { // 遍历去重后的 key，不遍历 nums
+        for (int num : freq.keySet()) {
             if (minHeap.size() < k) {
                 minHeap.offer(num);
             } else if (freq.get(num) > freq.get(minHeap.peek())) {
@@ -96,6 +51,7 @@ class Solution {
             }
         }
 
+        // 3. 弹出堆中全部 k 个高频元素
         int[] res = new int[k];
         for (int i = 0; i < k; i++) {
             res[i] = minHeap.poll();
@@ -111,6 +67,29 @@ class Solution {
         '（哈希表存频次，堆占 O(k)）。',
       ],
     },
+    walkthrough: [
+      [
+        '第 1 块先用 ',
+        { code: 'HashMap' },
+        ' 和 ',
+        { term: 'getOrDefault' },
+        ' 扫一遍数组，把每个数字映射到出现次数。接下来问题就变成从频次表里挑出最大的 k 个元素。',
+      ],
+      [
+        '第 2 块开了一个按频次排的小顶堆，而不是把全部元素塞进大顶堆（全塞大顶堆是 O(n log n)，不满足进阶要求）。小顶堆把容量卡死在 ',
+        { code: 'k' },
+        '，堆顶始终是当前前 k 名里频次最低的那个门槛：堆没满就直接进；满了之后，只有新元素频次高于堆顶才 ',
+        { code: 'poll()' },
+        ' 踢掉旧门槛再放入新元素，单次堆操作只要 O(log k)。',
+      ],
+      [
+        '第 2 块循环有个很常见的坑：',
+        { red: '必须遍历去重后的 freq.keySet()，不能遍历原数组 nums' },
+        '，不然同一个高频数字会被反复塞进堆里。第 3 块用 ',
+        { code: 'poll()' },
+        ' 依次取出全部 k 个元素即可；如果面试官追问能不能做到 O(n)，补充一句“频次不超过 n，可以开长度 n+1 的桶数组按频次倒序收集”。',
+      ],
+    ],
     dataStructures: {
       relatedDs: 'heap',
       methods: [
@@ -119,28 +98,28 @@ class Solution {
           structure: 'HashMap',
           action: '统计元素频次',
           complexity: 'O(1)',
-          tip: [{ term: 'getOrDefault' }, ' 避免首次取值拿到 null 抛异常。'],
+          tip: ['避免首次取值拿到 null 抛空指针。'],
         },
         {
           method: 'freq.keySet()',
           structure: 'HashMap',
-          action: '获取不重复 key 集合',
+          action: '遍历所有不重复的 key',
           complexity: 'O(1)',
-          tip: ['去重遍历全部不同元素，再用 ', { code: 'freq.get(num)' }, ' 查频次。'],
+          tip: ['保证每个不同数字只参与一次入堆判断。'],
         },
         {
           method: 'new PriorityQueue<>((a, b) -> Integer.compare(freq.get(a), freq.get(b)))',
           structure: 'PriorityQueue',
-          action: '按频次构造小顶堆',
+          action: '按外部频次建小顶堆',
           complexity: 'O(1)',
-          tip: ['堆里存元素本身，按外部 Map 的频次比较大小。'],
+          tip: ['堆里存元素本身，按 Map 里的频次决定堆顶。'],
         },
         {
           method: 'minHeap.offer(x) / poll() / peek()',
           structure: 'PriorityQueue',
           action: '入堆 / 弹顶 / 看顶',
           complexity: 'O(log k) / O(1)',
-          tip: ['先 ', { code: 'peek()' }, ' 比较门槛，需要替换时才调 ', { code: 'poll() + offer()' }, '。'],
+          tip: ['先用 O(1) 的 ', { code: 'peek()' }, ' 比门槛，达标再调 ', { code: 'poll() + offer()' }, '。'],
         },
       ],
     },
@@ -171,38 +150,20 @@ class Solution {
       },
       constraints: ['1 ≤ n ≤ 10⁴', '保证可达终点', '只求步数不求路径'],
     },
-    derivation: {
-      steps: [
-        { label: '抽象', title: '不追踪具体落点', sub: '改成追踪每步覆盖的最远区间' },
-        { label: '状态', title: 'curEnd & nextEnd', sub: '当前步边界 vs 下一步最远', accent: 'blue' },
-        { label: '计数', title: 'i == curEnd 才加步', sub: 'steps++ 并换界为 nextEnd', accent: 'red' },
-        { label: '循环界', title: '只遍历到 n - 2', sub: '避免站在终点多跳一步' },
-      ],
-      notes: [
-        {
-          label: '核心思路',
-          body: ['使用 ', { term: '区间覆盖贪心' }, '：在当前步覆盖范围 ', { code: '[0, curEnd]' }, ' 内不断更新下一跳最远能到的 ', { code: 'nextEnd' }, '。只有走到当前边界 ', { code: 'i == curEnd' }, ' 时才必须再跳一步。'],
-        },
-        {
-          label: '边界',
-          kind: 'pitfall',
-          body: [{ red: '外层循环必须是 i < n - 1，不能写 i < n' }, '。如果刚好最后一步落点 ', { code: 'curEnd == n - 1' }, '，遍历到 ', { code: 'n - 1' }, ' 会再次触发 ', { code: 'i == curEnd' }, ' 导致多加 1 步。单元素数组 ', { code: '[0]' }, ' 直接不进循环返回 0，也刚好正确。'],
-        },
-      ],
-    },
     code: {
-      approach: '区间覆盖贪心（O(n) 时间 / O(1) 空间）',
+      approach: '区间覆盖贪心',
       java: `class Solution {
     public int jump(int[] nums) {
         int n = nums.length;
         int steps = 0;
-        int curEnd = 0;  // 当前步能覆盖的最远下标
-        int nextEnd = 0; // 当前范围内，下一跳能到达的最远下标
+        int curEnd = 0;
+        int nextEnd = 0;
 
-        // 只遍历到 n - 2，到达终点 n - 1 时不再起跳
         for (int i = 0; i < n - 1; i++) {
+            // 1. 在当前覆盖范围内探测下一跳最远位置
             nextEnd = Math.max(nextEnd, i + nums[i]);
 
+            // 2. 走到当前步的边界尽头：步数加一并切换边界
             if (i == curEnd) {
                 steps++;
                 curEnd = nextEnd;
@@ -220,6 +181,51 @@ class Solution {
         '。',
       ],
     },
+    walkthrough: [
+      [
+        '不用纠结每一步具体跳到哪一格，只需要盯住两个边界：',
+        { code: 'curEnd' },
+        ' 是当前已经跳了 ',
+        { code: 'steps' },
+        ' 步能覆盖的最远下标，',
+        { code: 'nextEnd' },
+        ' 是在当前范围内再跳一步能摸到的最远下标。',
+      ],
+      [
+        '循环里第 1 块不断刷新 ',
+        { code: 'nextEnd = Math.max(nextEnd, i + nums[i])' },
+        '。直到 ',
+        { code: 'i' },
+        ' 撞上当前步的尽头 ',
+        { code: 'curEnd' },
+        '，第 2 块才把 ',
+        { code: 'steps++' },
+        ' 并把边界推进到 ',
+        { code: 'nextEnd' },
+        '；如果新边界已经覆盖终点 ',
+        { code: 'n - 1' },
+        ' 就提前 ',
+        { code: 'break' },
+        '。',
+      ],
+      [
+        '全篇最容易写错的边界在循环条件：',
+        { red: '必须是 i < n - 1，不能写 i < n' },
+        '。因为走到最后一个下标 ',
+        { code: 'n - 1' },
+        ' 时已经在终点不需要再起跳；如果写 ',
+        { code: 'i < n' },
+        ' 且前一步刚好落到 ',
+        { code: 'curEnd == n - 1' },
+        '，会再进一次 ',
+        { code: 'if (i == curEnd)' },
+        ' 导致白白多加 1 步。写成 ',
+        { code: 'i < n - 1' },
+        ' 也顺带兼容了单元素数组 ',
+        { code: '[0]' },
+        '（不进循环直接返回 0）。',
+      ],
+    ],
     dataStructures: {
       methods: [
         {
@@ -227,7 +233,7 @@ class Solution {
           structure: '边界变量',
           action: 'O(1) 替代按层 BFS 队列',
           complexity: 'O(1)',
-          tip: ['新边界 ', { code: 'curEnd >= n - 1' }, ' 时可以直接 ', { code: 'break' }, ' 提前退出。'],
+          tip: ['本质上和按层推进区间相同，只用三个整型变量。'],
         },
       ],
     },
@@ -260,40 +266,18 @@ class Solution {
       },
       constraints: ['1 ≤ coins.length ≤ 12', '0 ≤ amount ≤ 10⁴', '贪心有反例，需 DP'],
     },
-    derivation: {
-      steps: [
-        { label: '建模', title: '完全背包求最小', sub: '金额作下标，硬币可重复取', accent: 'blue' },
-        { label: '状态', title: 'dp[i] 凑 i 最少枚数', sub: 'dp[0] = 0 作为递推起点' },
-        { label: '初值', title: 'Arrays.fill(amount+1)', sub: '不可达上界防 +1 溢出', accent: 'red' },
-        { label: '转移', title: 'min(dp[i], dp[i-c]+1)', sub: '正序遍历金额并枚举硬币', accent: 'blue' },
-      ],
-      notes: [
-        {
-          label: '核心思路',
-          body: ['贪心会挂（如 ', { code: 'coins = [1, 3, 4], amount = 6' }, '，贪心选 4+1+1 要 3 枚，实际 3+3 只需 2 枚）。按 ', { term: '完全背包' }, ' 自底向上算每个金额 ', { code: 'i' }, ' 的最少硬币数；#279 完全平方数把内层换成平方数即可直接套用。'],
-        },
-        {
-          label: '易错',
-          kind: 'pitfall',
-          body: [{ red: '不要用 Integer.MAX_VALUE 初始化 dp' }, '，转移时 ', { code: 'dp[i - coin] + 1' }, ' 会溢出变成最小负数，取 ', { code: 'Math.min' }, ' 立刻出错。改用 ', { term: '不可达上界' }, ' ', { code: 'amount + 1' }, '（全用 1 元也最多 amount 枚）。'],
-        },
-        {
-          label: '边界',
-          kind: 'pitfall',
-          body: ['循环必须走到 ', { code: 'i <= amount' }, '（dp 长度开 ', { code: 'amount + 1' }, '），内层先判 ', { code: 'i - coin >= 0' }, '，最后检查 ', { code: 'dp[amount] > amount ? -1 : dp[amount]' }, '。'],
-        },
-      ],
-    },
     code: {
       approach: '一维完全背包 DP',
       java: `import java.util.Arrays;
 
 class Solution {
     public int coinChange(int[] coins, int amount) {
+        // 1. 初始化 dp 表与不可达上界
         int[] dp = new int[amount + 1];
-        Arrays.fill(dp, amount + 1); // 用 amount + 1 代替 Integer.MAX_VALUE 防 +1 溢出
+        Arrays.fill(dp, amount + 1);
         dp[0] = 0;
 
+        // 2. 自底向上递推每个金额的最少硬币数
         for (int i = 1; i <= amount; i++) {
             for (int coin : coins) {
                 if (i - coin >= 0) {
@@ -301,6 +285,8 @@ class Solution {
                 }
             }
         }
+
+        // 3. 仍为初始上界说明无法凑出
         return dp[amount] > amount ? -1 : dp[amount];
     }
 }`,
@@ -312,6 +298,53 @@ class Solution {
         '。',
       ],
     },
+    walkthrough: [
+      [
+        '这题不能贪心先拿大面额（反例：',
+        { code: 'coins = [1, 3, 4], amount = 6' },
+        '，贪心选 4+1+1 要 3 枚，实际 3+3 只需 2 枚）。定义 ',
+        { code: 'dp[i]' },
+        ' 为凑出金额 ',
+        { code: 'i' },
+        ' 的最少硬币数，数组开到 ',
+        { code: 'amount + 1' },
+        '，把下标 0 留给金额 0。',
+      ],
+      [
+        '第 1 块先填满 ',
+        { red: 'amount + 1' },
+        '（',
+        { term: '不可达上界' },
+        '），再把 ',
+        { code: 'dp[0] = 0' },
+        ' 放后面避免被覆盖。这里',
+        { red: '不要填 Integer.MAX_VALUE' },
+        '，否则下面执行 ',
+        { code: 'dp[i - coin] + 1' },
+        ' 时会溢出变成最小负数，取 ',
+        { code: 'Math.min' },
+        ' 立刻选错。哪怕全用 1 元硬币最多也只要 ',
+        { code: 'amount' },
+        ' 枚，所以 ',
+        { code: 'amount + 1' },
+        ' 既不会溢出又一定比所有合法答案大。',
+      ],
+      [
+        '第 2 块外层正序走到 ',
+        { code: 'i <= amount' },
+        '（注意带等号），内层枚举每枚硬币：只要 ',
+        { code: 'i - coin >= 0' },
+        '，就尝试拿它作最后一枚硬币更新 ',
+        { code: 'dp[i]' },
+        '。因为硬币能无限取，属于 ',
+        { term: '完全背包' },
+        '，不需要 0-1 背包的倒序循环。第 3 块别忘了检查 ',
+        { code: 'dp[amount] > amount' },
+        ' 返回 ',
+        { code: '-1' },
+        '。',
+      ],
+    ],
     dataStructures: {
       relatedDs: 'array-string',
       methods: [
@@ -320,7 +353,7 @@ class Solution {
           structure: 'Arrays',
           action: '批量填充不可达初值',
           complexity: 'O(amount)',
-          tip: ['填完紧接着写 ', { code: 'dp[0] = 0' }, '，避免把合法起点覆盖掉。'],
+          tip: ['填完再写 ', { code: 'dp[0] = 0' }, '，顺序别反。'],
         },
       ],
     },
@@ -357,49 +390,26 @@ class Solution {
       },
       constraints: ['0 ≤ m, n ≤ 500（可能为空串）'],
     },
-    derivation: {
-      steps: [
-        { label: '状态', title: 'dp[i][j] 双串表', sub: '前 i 字符转为前 j 字符最少步', accent: 'blue' },
-        { label: '边界', title: '首行首列等于下标', sub: '空串互转只能全插或全删' },
-        { label: '相等', title: '字符同 → 承左上', sub: 'dp[i][j] = dp[i-1][j-1]', accent: 'blue' },
-        { label: '不等', title: '三向取 min + 1', sub: '删(上) / 插(左) / 替(左上)', accent: 'red' },
-      ],
-      notes: [
-        {
-          label: '核心思路',
-          body: ['按操作后剩余子问题规模推三个来源，不用死背：删 ', { code: 'word1[i-1]' }, ' 后剩 (i-1, j) 是上方；插入匹配 ', { code: 'word2[j-1]' }, ' 后剩 (i, j-1) 是左方；替换抵消两边剩 (i-1, j-1) 是左上角。'],
-        },
-        {
-          label: '边界',
-          kind: 'pitfall',
-          body: ['因为开表是 ', { code: '(m + 1) × (n + 1)' }, '，循环走 ', { code: '1..m' }, ' 与 ', { code: '1..n' }, '（带等号 ', { code: '<=' }, '），比较字符时原串下标必须减一：', { red: 'word1.charAt(i - 1) == word2.charAt(j - 1)' }, '。'],
-        },
-        {
-          label: '空间优化提示',
-          body: ['若被追问空间优化，可压成一维滚动数组 O(n)，需用一个 ', { code: 'prev' }, ' 变量暂存上一行的 ', { code: 'dp[j - 1]' }, ' 防止左上角被覆盖。'],
-        },
-      ],
-    },
     code: {
       approach: '二维双串 DP',
       java: `class Solution {
     public int minDistance(String word1, String word2) {
         int m = word1.length(), n = word2.length();
-        // dp[i][j]：word1 前 i 个字符转为 word2 前 j 个字符的最少操作数
         int[][] dp = new int[m + 1][n + 1];
 
+        // 1. 初始化空串边界
         for (int i = 0; i <= m; i++) dp[i][0] = i;
         for (int j = 0; j <= n; j++) dp[0][j] = j;
 
+        // 2. 双重循环填表
         for (int i = 1; i <= m; i++) {
             for (int j = 1; j <= n; j++) {
                 if (word1.charAt(i - 1) == word2.charAt(j - 1)) {
                     dp[i][j] = dp[i - 1][j - 1];
                 } else {
                     dp[i][j] = Math.min(
-                        Math.min(dp[i - 1][j],   // 删除 word1[i-1]（上）
-                                 dp[i][j - 1]),  // 插入匹配 word2[j-1]（左）
-                        dp[i - 1][j - 1]         // 替换（左上）
+                        Math.min(dp[i - 1][j], dp[i][j - 1]),
+                        dp[i - 1][j - 1]
                     ) + 1;
                 }
             }
@@ -412,9 +422,46 @@ class Solution {
         { strong: 'O(m × n)' },
         '；空间 ',
         { strong: 'O(m × n)' },
-        '。',
+        '（进阶可用滚动数组压至 O(n)）。',
       ],
     },
+    walkthrough: [
+      [
+        '定义 ',
+        { code: 'dp[i][j]' },
+        ' 为 ',
+        { code: 'word1' },
+        ' 前 i 个字符变成 ',
+        { code: 'word2' },
+        ' 前 j 个字符的最少操作数。数组多开一行一列（',
+        { code: '(m + 1) × (n + 1)' },
+        '），把第 0 行和第 0 列留给空串。第 1 块初始化这两条边：空串变成前 j 个字符只能插入 j 次，前 i 个字符变成空串只能删除 i 次。',
+      ],
+      [
+        '第 2 块双重循环必须走到 ',
+        { code: 'i <= m' },
+        ' 和 ',
+        { code: 'j <= n' },
+        '（带等号），而访问原字符串时下标要错开一位写成 ',
+        { red: 'word1.charAt(i - 1) == word2.charAt(j - 1)' },
+        '。两个字符相等时不需要操作，直接继承左上角 ',
+        { code: 'dp[i - 1][j - 1]' },
+        '。',
+      ],
+      [
+        '字符不等时从三种操作里挑代价最小的再加 1：',
+        { code: 'dp[i - 1][j]' },
+        ' 对应删掉 ',
+        { code: 'word1[i - 1]' },
+        '（word1 缩短 1 位），',
+        { code: 'dp[i][j - 1]' },
+        ' 对应插入一个字符去匹配 ',
+        { code: 'word2[j - 1]' },
+        '（word2 少 1 位要配），',
+        { code: 'dp[i - 1][j - 1]' },
+        ' 对应直接把字符替换成一样的（两边各少 1 位）。按剩余子问题长度推，不用死记方向。',
+      ],
+    ],
     dataStructures: {
       relatedDs: 'array-string',
       methods: [
@@ -423,14 +470,14 @@ class Solution {
           structure: '二维 DP 表',
           action: '多开一行一列存空串边界',
           complexity: 'O(mn)',
-          tip: ['配合 ', { term: '双串DP' }, ' 初始化首行首列，空串输入直接兼容。'],
+          tip: ['天然兼容空串输入，无需在函数开头单写空串特判。'],
         },
         {
           method: 'Math.min(Math.min(a, b), c)',
           structure: 'Math',
-          action: '三态转移取最小值',
+          action: '三个候选值取最小',
           complexity: 'O(1)',
-          tip: ['Java 的 ', { code: 'Math.min' }, ' 一次只能比两个数，三个值需要嵌套一层。'],
+          tip: ['Java 的 ', { code: 'Math.min' }, ' 一次只能比两个数，三数取小要嵌套一次。'],
         },
       ],
     },
@@ -454,9 +501,7 @@ class Solution {
         { code: 'nums' },
         '，数字全在 ',
         { code: '[1, n]' },
-        ' 内且只有一个数重复，找出该重复数；要求',
-        { red: '不修改原数组且 O(1) 额外空间' },
-        '。',
+        ' 内且只有一个数重复，找出该重复数；要求不修改原数组且 O(1) 额外空间。',
       ],
       example: {
         input: 'nums = [1, 3, 4, 2, 2]',
@@ -465,44 +510,20 @@ class Solution {
       },
       constraints: ['1 ≤ n ≤ 10⁵', '禁修改数组（不能排序或原地标记）', 'O(1) 空间'],
     },
-    derivation: {
-      steps: [
-        { label: '受限', title: '常规容器全被禁', sub: '禁改数组 + 禁 O(n) 哈希' },
-        { label: '建模', title: '下标 → 值看成有向边', sub: '值域 [1,n] 落在下标 [0,n] 内', accent: 'blue' },
-        { label: '转化', title: '重复数 = 环入口', sub: '两不同下标指向同一点必成环', accent: 'red' },
-        { label: '求解', title: 'Floyd 两阶段判圈', sub: '同 #142 环形链表 II', accent: 'blue' },
-      ],
-      notes: [
-        {
-          label: '核心思路',
-          body: ['因为下标 0 没有入度（值全 ≥ 1），从 0 沿着 ', { term: '隐式图' }, ' ', { code: 'i -> nums[i]' }, ' 走必定掉进环，而两个不同下标指向同一个重复值，所以环入口就是重复数。直接套用 ', { term: 'Floyd判圈' }, '。'],
-        },
-        {
-          label: '易错',
-          kind: 'pitfall',
-          body: [{ red: '第一阶段相遇点不是答案，不能直接 return' }, '。必须把一个指针重置回 0，两针同速走 1 步，第二次相遇处才是环入口。'],
-        },
-        {
-          label: '边界',
-          kind: 'pitfall',
-          body: ['初始 ', { code: 'slow = 0, fast = 0' }, ' 本来就相等，所以第一阶段必须用 ', { code: 'while (true) { ... if (slow == fast) break; }' }, ' 或 ', { code: 'do-while' }, '，写 ', { code: 'while (slow != fast)' }, ' 会直接跳过循环。'],
-        },
-      ],
-    },
     code: {
       approach: '隐式链表 + Floyd 快慢指针判圈',
       java: `class Solution {
     public int findDuplicate(int[] nums) {
         int slow = 0, fast = 0;
 
-        // 阶段 1：快 2 慢 1 在环内相遇（初始都为 0，不能写 while(slow != fast)）
+        // 1. 快 2 慢 1 在环内相遇
         while (true) {
             slow = nums[slow];
             fast = nums[nums[fast]];
             if (slow == fast) break;
         }
 
-        // 阶段 2：一针回起点 0，同速前进，再次相遇即环入口（重复数）
+        // 2. 一针回起点，同速再遇即环入口
         slow = 0;
         while (slow != fast) {
             slow = nums[slow];
@@ -519,6 +540,49 @@ class Solution {
         '，且未修改原数组。',
       ],
     },
+    walkthrough: [
+      [
+        '既不能用哈希表（禁 O(n) 空间）也不能排序（禁修改数组），突破口在于下标范围是 ',
+        { code: '[0, n]' },
+        '、数值范围是 ',
+        { code: '[1, n]' },
+        '。把每个下标 ',
+        { code: 'i' },
+        ' 指向 ',
+        { code: 'nums[i]' },
+        '，数组就变成了一条 ',
+        { term: '隐式图' },
+        ' 链表：下标 0 没有入度是起点，有两个不同下标指向同一个重复值，所以一定会形成环，且环的入口就是重复数。',
+      ],
+      [
+        '代码直接套用 #142 的 ',
+        { term: 'Floyd判圈' },
+        '，把链表的 ',
+        { code: 'node.next' },
+        ' 换成 ',
+        { code: 'nums[node]' },
+        '。第 1 块慢指针每次走 1 步（',
+        { code: 'nums[slow]' },
+        '），快指针走 2 步（',
+        { code: 'nums[nums[fast]]' },
+        '），直到在环内相遇。',
+        { red: '这里要用 while (true) 先走再判' },
+        '，因为一开始 ',
+        { code: 'slow' },
+        ' 和 ',
+        { code: 'fast' },
+        ' 都是 0，如果直接写 ',
+        { code: 'while (slow != fast)' },
+        ' 根本进不去循环。',
+      ],
+      [
+        '第 1 块相遇点只在环上某个位置，',
+        { red: '千万别在这里直接 return' },
+        '。第 2 块把 ',
+        { code: 'slow' },
+        ' 放回起点 0，两个指针改为同速各走 1 步，再次相遇时停下的位置才是环入口，也就是重复的那个数。',
+      ],
+    ],
     dataStructures: {
       methods: [
         {
@@ -526,7 +590,7 @@ class Solution {
           structure: '隐式链表映射',
           action: '下标值跳转模拟链表 next',
           complexity: 'O(1)',
-          tip: ['零额外空间复用链表快慢指针；备选 O(n log n) 思路是对值域 [1, n] 做二分计数。'],
+          tip: ['零额外空间复用链表双指针；如果面试官问另一种思路，可答对值域 [1, n] 做 O(n log n) 二分计数。'],
         },
       ],
     },
