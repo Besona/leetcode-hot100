@@ -1,13 +1,5 @@
 import { ProblemEntry, TopicMeta } from '../types';
 
-export const READY_PROBLEM_IDS = new Set<number>([
-  49, 15, 3, 239, 56, 54, 146, 236, 207, 46, 34, 739, 347, 45, 322, 72, 287,
-]);
-
-export const ORDERED_READY_IDS: number[] = [
-  49, 15, 3, 239, 56, 54, 146, 236, 207, 46, 34, 739, 347, 45, 322, 72, 287,
-];
-
 export const TOPICS: TopicMeta[] = [
   { id: 1, num: '01', name: '哈希表', enName: 'Hash Map & Set', count: 3, repProblemId: 49, oneLiner: '用额外空间把 O(n) 查找、分组和判重降到 O(1)。' },
   { id: 2, num: '02', name: '双指针', enName: 'Two Pointers', count: 4, repProblemId: 15, oneLiner: '靠有序性或边界确定性移动双指针，把 O(n²) 降到 O(n)。' },
@@ -163,6 +155,10 @@ const RAW_PROBLEMS: Omit<ProblemEntry, 'ready'>[] = [
   { id: 31, title: '下一个排列', slug: 'next-permutation', topicId: 17, difficulty: '中等', tags: ['字典序', '双指针'] },
   { id: 287, title: '寻找重复数', slug: 'find-the-duplicate-number', topicId: 17, difficulty: '中等', tags: ['Floyd判圈', '隐式图'] },
 ];
+
+export const ORDERED_READY_IDS: number[] = RAW_PROBLEMS.map((p) => p.id);
+
+export const READY_PROBLEM_IDS = new Set<number>(ORDERED_READY_IDS);
 
 export const PROBLEMS_CATALOG: ProblemEntry[] = RAW_PROBLEMS.map((p) => ({
   ...p,

@@ -57,6 +57,8 @@ const GuideDataTable: React.FC<{
                   >
                     {cell.rich ? (
                       <RichText parts={cell.rich} onNavigate={onNavigate} />
+                    ) : !cell.code && cell.text && cell.text.includes('#') ? (
+                      <RichText parts={[cell.text]} onNavigate={onNavigate} />
                     ) : (
                       cell.text
                     )}
@@ -465,10 +467,10 @@ export const GuideDocument: React.FC<GuideDocumentProps> = ({ guide, onNavigate 
             ) : (
               <button
                 type="button"
-                onClick={() => onNavigate({ kind: 'problem', id: 49 })}
+                onClick={() => onNavigate({ kind: 'problem', id: 1 })}
                 className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[var(--accent-blue-border)] bg-[var(--accent-blue-soft)] text-xs sm:text-sm font-semibold text-[var(--accent-blue)] cursor-pointer"
               >
-                <span>回到第 1 题（#49 字母异位词分组）</span>
+                <span>回到第 1 题（#1 两数之和）</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             )}

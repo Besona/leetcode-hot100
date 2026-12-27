@@ -23,7 +23,7 @@ function loadDarkMode(): boolean {
 }
 
 function parseHash(): RouteTarget {
-  if (typeof window === 'undefined') return { kind: 'problem', id: 49 };
+  if (typeof window === 'undefined') return { kind: 'problem', id: 1 };
   const hash = window.location.hash.replace(/^#/, '');
 
   const pMatch = hash.match(/^p\/(\d+)$/i);
@@ -48,7 +48,7 @@ function parseHash(): RouteTarget {
     return { kind: 'ds', id: dMatch[1] as DsGuideId };
   }
 
-  return { kind: 'problem', id: 49 };
+  return { kind: 'problem', id: 1 };
 }
 
 function toHash(route: RouteTarget): string {
@@ -151,8 +151,15 @@ export function App() {
               <List className="w-3.5 h-3.5" />
               <span>目录</span>
             </button>
-            <span className="text-xs sm:text-sm font-semibold text-[var(--text-secondary)] truncate">
-              {headerTitle}
+            <span className="inline-flex items-center gap-2 min-w-0">
+              <img
+                src="./favicon.svg"
+                alt=""
+                className="w-4 h-4 rounded-[4px] shrink-0"
+              />
+              <span className="text-xs sm:text-sm font-semibold text-[var(--text-secondary)] truncate">
+                {headerTitle}
+              </span>
             </span>
           </div>
 

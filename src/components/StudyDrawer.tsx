@@ -112,6 +112,11 @@ export const StudyDrawer: React.FC<StudyDrawerProps> = ({
     }
   }, [open, initialTab, initialMode, activeTopicId, route.kind]);
 
+  const totalReady = useMemo(
+    () => PROBLEMS_CATALOG.filter((p) => p.ready).length,
+    []
+  );
+
   const filteredProblems = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return PROBLEMS_CATALOG.filter((p) => {
@@ -382,7 +387,9 @@ export const StudyDrawer: React.FC<StudyDrawerProps> = ({
               <div className="space-y-1.5">
                 <div className="px-1 flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
                   <span>17 大算法专题（导读 + 题库）</span>
-                  <span className="font-mono-code">17 / 100</span>
+                  <span className="font-mono-code">
+                    {totalReady} / {PROBLEMS_CATALOG.length}
+                  </span>
                 </div>
 
                 {TOPICS.map((topic) => {
@@ -479,17 +486,19 @@ export const StudyDrawer: React.FC<StudyDrawerProps> = ({
 
               <div className="flex items-center justify-between px-0.5 text-[11px]">
                 <span className="text-[var(--text-muted)]">匹配 {filteredProblems.length} 题</span>
-                <button
-                  type="button"
-                  onClick={() => setOnlyReady((v) => !v)}
-                  className={`px-2 py-0.5 rounded-md border text-[11px] font-medium cursor-pointer transition-colors ${
-                    onlyReady
-                      ? 'bg-[var(--accent-blue-soft)] border-[var(--accent-blue-border)] text-[var(--accent-blue)]'
-                      : 'border-[var(--border-color)] text-[var(--text-secondary)]'
-                  }`}
-                >
-                  只看已整理 (17)
-                </button>
+                {totalReady < PROBLEMS_CATALOG.length && (
+                  <button
+                    type="button"
+                    onClick={() => setOnlyReady((v) => !v)}
+                    className={`px-2 py-0.5 rounded-md border text-[11px] font-medium cursor-pointer transition-colors ${
+                      onlyReady
+                        ? 'bg-[var(--accent-blue-soft)] border-[var(--accent-blue-border)] text-[var(--accent-blue)]'
+                        : 'border-[var(--border-color)] text-[var(--text-secondary)]'
+                    }`}
+                  >
+                    只看已整理 ({totalReady})
+                  </button>
+                )}
               </div>
 
               <div className="space-y-0.5">

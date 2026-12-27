@@ -224,10 +224,45 @@ interface RichTextProps {
   onNavigate?: (target: RouteTarget) => void;
 }
 
+const PlainTextWithProblemLinks: React.FC<{
+  text: string;
+  onNavigate?: (target: RouteTarget) => void;
+}> = ({ text, onNavigate }) => {
+  if (!onNavigate || !text.includes('#')) return <>{text}</>;
+  const segments = text.split(/(#\d{1,4})(?!\d)/g);
+  return (
+    <>
+      {segments.map((seg, idx) => {
+        const m = seg.match(/^#(\d{1,4})$/);
+        if (m) {
+          const num = Number(m[1]);
+          const entry = PROBLEM_ENTRY_MAP[num];
+          if (entry?.ready) {
+            return (
+              <button
+                key={idx}
+                type="button"
+                title={`跳转到 #${entry.id} ${entry.title}`}
+                onClick={() => onNavigate({ kind: 'problem', id: num })}
+                className="inline font-semibold text-[var(--accent-blue)] hover:underline cursor-pointer"
+              >
+                {seg}
+              </button>
+            );
+          }
+        }
+        return <React.Fragment key={idx}>{seg}</React.Fragment>;
+      })}
+    </>
+  );
+};
+
 export const RichText: React.FC<RichTextProps> = ({ parts, onNavigate }) => (
   <>
     {parts.map((part, i) => {
-      if (typeof part === 'string') return <React.Fragment key={i}>{part}</React.Fragment>;
+      if (typeof part === 'string') {
+        return <PlainTextWithProblemLinks key={i} text={part} onNavigate={onNavigate} />;
+      }
       if ('term' in part) return <TermChip key={i} termKey={part.term} />;
       if ('strong' in part)
         return (
